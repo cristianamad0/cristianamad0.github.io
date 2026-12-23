@@ -18,6 +18,8 @@ const LENGUAJES = { Java: '#b07219', TypeScript: '#3178c6', JavaScript: '#f1e05a
 // Versión con la que index.html pidió este archivo; config.json se pide con la misma para que no se mezclen.
 const VERSION = new URL(document.currentScript.src).searchParams.get('v') || '0';
 const raiz = document.documentElement;
+// Navegadores dentro de otras apps (Instagram, Facebook, TikTok, Pinterest, Snapchat), que no dejan guardar contactos.
+const NAVEGADOR_DE_APP = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|BytedanceWebview|TikTok|Pinterest|Snapchat/i.test(navigator.userAgent);
 
 // Textos de la página en español e inglés. Los textos propios (bio, títulos, notas) van en config.json,
 // dentro de "en" en cada parte que se quiera traducir.
@@ -25,24 +27,26 @@ const TEXTOS = {
   es: {
     verLibrerias: n => `Ver las ${n} librerías`, ocultarLista: 'Ocultar la lista', compartir: x => `Compartir ${x}`,
     escuchar: (x, a) => `Escuchar ${x}${a ? ', de ' + a : ''}`, enSpotify: x => `${x} en Spotify`, cancion: 'Canción',
-    estrellas: n => `${n} estrellas`, copiado: 'Enlace copiado', nuevaVersion: 'Nueva versión', ultimoCambio: 'Último cambio',
+    estrellas: n => `${n} estrellas`, copiado: 'Enlace copiado', nuevaVersion: 'Nueva versión', ultimoCambio: 'Último cambio', actualizado: x => `Actualizado ${x}`,
     falta: n => n === 1 ? 'Falta 1 día' : `Faltan ${n} días`, hoy: '¡Es hoy!', hace: n => n === 1 ? 'Fue ayer' : `Hace ${n} días`,
     error: 'No se pudo cargar la página. Mientras tanto, mis proyectos están en ',
     qr: 'Mostrar el código QR de esta página', temas: 'Cambiar el tema de la página', compartirPagina: 'Compartir esta página',
     avatar: 'Tocar a la chucha', redes: 'Mis redes',
     qrTitulo: 'Escanea y parcha', qrTexto: 'Muéstrale este código a quien quiera estas redes.', qrAlt: 'Código QR de cristianamad0.github.io',
+    abreElArchivo: 'Abre el archivo descargado para agregar el contacto', abrirTitulo: 'Ábrela en tu navegador', abrirTexto: 'El navegador de esta app no deja guardar contactos. Toca ••• arriba y escoge Abrir en el navegador (Safari o Chrome); ahí vuelve a tocar Guardar contacto.', copiarEnlace: 'Copiar enlace',
     instalar: 'Instalar como app', instalada: 'Listo, ya está en tu pantalla de inicio',
     descargar: 'Descargar', cerrar: 'Cerrar', temasTitulo: 'Escoge un tema', temasTexto: 'Se queda guardado en este celular o computador.', listo: 'Listo',
   },
   en: {
     verLibrerias: n => `See all ${n} libraries`, ocultarLista: 'Hide the list', compartir: x => `Share ${x}`,
     escuchar: (x, a) => `Play ${x}${a ? ' by ' + a : ''}`, enSpotify: x => `${x} on Spotify`, cancion: 'Song',
-    estrellas: n => `${n} stars`, copiado: 'Link copied', nuevaVersion: 'New release', ultimoCambio: 'Latest change',
+    estrellas: n => `${n} stars`, copiado: 'Link copied', nuevaVersion: 'New release', ultimoCambio: 'Latest change', actualizado: x => `Updated ${x}`,
     falta: n => n === 1 ? '1 day to go' : `${n} days to go`, hoy: "It's today!", hace: n => n === 1 ? 'Yesterday' : `${n} days ago`,
     error: "The page couldn't load. Meanwhile, my projects are at ",
     qr: "Show this page's QR code", temas: "Change the page's theme", compartirPagina: 'Share this page',
     avatar: 'Poke the opossum', redes: 'My links',
     qrTitulo: 'Scan me', qrTexto: 'Show this code to anyone who wants these links.', qrAlt: 'QR code for cristianamad0.github.io',
+    abreElArchivo: 'Open the downloaded file to add the contact', abrirTitulo: 'Open it in your browser', abrirTexto: "This app's browser can't save contacts. Tap ••• at the top and choose Open in browser (Safari or Chrome), then tap Save contact again.", copiarEnlace: 'Copy link',
     instalar: 'Install as an app', instalada: 'Done, it is on your home screen',
     descargar: 'Download', cerrar: 'Close', temasTitulo: 'Pick a theme', temasTexto: "It's saved on this phone or computer.", listo: 'Done',
   },
@@ -199,11 +203,20 @@ const BLOQUES = {
   },
 
   // Botón que abre contacto.vcf: el celular ofrece guardar a la persona en los contactos.
+  // iPhone (Safari): abre la tarjeta y ofrece "Crear contacto". Android: descarga el archivo y al
+  // abrirlo lo agrega a Contactos. Dentro de Instagram, TikTok o Facebook no se puede guardar un
+  // contacto, así que se explica cómo abrir la página en el navegador.
   contacto(b) {
     const archivo = b.archivo || 'contacto.vcf';
-    return el('div', { class: 'item' },
-      el('a', { href: archivo, type: 'text/vcard', 'data-goatcounter-click': b.id || 'guardar-contacto' },
-        icono(b.icono || 'contacto'), etiqueta(b)));
+    const c = configuracion?.contacto || {};
+    const nombre = ([c.nombre, c.apellido].filter(Boolean).join(' ') || 'contacto') + '.vcf';
+    const enlace = el('a', { href: archivo, type: 'text/vcard', 'data-goatcounter-click': b.id || 'guardar-contacto', download: /Android/i.test(navigator.userAgent) ? nombre : null },
+      icono(b.icono || 'contacto'), etiqueta(b));
+    enlace.addEventListener('click', e => {
+      if (NAVEGADOR_DE_APP) { e.preventDefault(); document.getElementById('abrir-navegador').showModal(); }
+      else if (/Android/i.test(navigator.userAgent)) notify(tx('abreElArchivo'));
+    });
+    return el('div', { class: 'item' }, enlace);
   },
 
   cuenta(b) {
@@ -305,7 +318,7 @@ function conHerramientaDeSpotify(f) {
 // --- Estrellas y lenguajes desde GitHub (una sola consulta, guardada una hora) ---
 
 async function cargarDatosDeGitHub(usuario, ul) {
-  const clave = 'github:' + usuario;
+  const clave = 'github2:' + usuario;
   let datos = null;
   try {
     const guardado = JSON.parse(sessionStorage.getItem(clave) || 'null');
@@ -316,17 +329,18 @@ async function cargarDatosDeGitHub(usuario, ul) {
       const r = await fetch(`https://api.github.com/users/${encodeURIComponent(usuario)}/repos?per_page=100`);
       if (!r.ok) return;
       datos = {};
-      for (const repo of await r.json()) datos[repo.name] = [repo.stargazers_count, repo.language];
+      for (const repo of await r.json()) datos[repo.name] = [repo.stargazers_count, repo.language, repo.pushed_at];
       try { sessionStorage.setItem(clave, JSON.stringify({ t: Date.now(), d: datos })); } catch {}
     } catch { return; }
   }
   ul.querySelectorAll('[data-repo]').forEach(a => {
     const info = datos[a.dataset.repo];
     if (!info) return;
-    const [estrellas, lenguaje] = info;
+    const [estrellas, lenguaje, cambio] = info;
     const meta = a.querySelector('.meta');
     if (lenguaje) meta.append(el('span', { class: 'lang', style: `--lang:${LENGUAJES[lenguaje] || '#888'}`, text: lenguaje }));
     if (estrellas > 0) meta.append(el('span', { 'aria-label': tx('estrellas')(estrellas) }, icono('estrella'), String(estrellas)));
+    if (cambio) meta.append(el('time', { datetime: cambio, text: tx('actualizado')(haceCuanto(cambio)) }));
   });
 }
 
@@ -526,6 +540,13 @@ botonInstalar.addEventListener('click', async () => {
   pedidoDeInstalar = null;
   botonInstalar.hidden = true;
   if (outcome === 'accepted') notify(tx('instalada'));
+});
+
+const ventanaNavegador = document.getElementById('abrir-navegador');
+document.getElementById('cerrar-navegador').addEventListener('click', () => ventanaNavegador.close());
+document.getElementById('copiar-enlace').addEventListener('click', async e => {
+  e.preventDefault();
+  try { await navigator.clipboard.writeText(location.origin + '/'); notify(tx('copiado')); } catch { notify(location.origin + '/'); }
 });
 
 const qr = document.getElementById('qr');

@@ -49,8 +49,8 @@
 </script>
 <!-- Versión de la página: súbela (en las tres líneas) cada vez que cambien temas.css, estilos.css o pagina.js,
      para que los celulares traigan los archivos nuevos juntos y no mezclen código viejo con nuevo. -->
-<link rel="stylesheet" href="temas.css?v=8">
-<link rel="stylesheet" href="estilos.css?v=8">
+<link rel="stylesheet" href="temas.css?v=9">
+<link rel="stylesheet" href="estilos.css?v=9">
 <script>
 // Pone el tema que el visitante escogió antes, para que la página no parpadee al cargar.
 try { var t = localStorage.getItem('tema'); if (t) document.documentElement.dataset.tema = t; } catch (e) {}
@@ -138,7 +138,16 @@ try { var t = localStorage.getItem('tema'); if (t) document.documentElement.data
   </div>
 </dialog>
 
+<dialog id="abrir-navegador" aria-labelledby="navegador-title">
+  <h2 id="navegador-title" data-t="abrirTitulo">Ábrela en tu navegador</h2>
+  <p data-t="abrirTexto">El navegador de esta app no deja guardar contactos.</p>
+  <div class="dialog-actions">
+    <a href="#" id="copiar-enlace" role="button"><svg class="icon"><use href="#i-enlace"/></svg><span data-t="copiarEnlace">Copiar enlace</span></a>
+    <button type="button" id="cerrar-navegador"><svg class="icon"><use href="#i-cerrar"/></svg><span data-t="cerrar">Cerrar</span></button>
+  </div>
+</dialog>
+
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="pagina.js?v=8" defer></script>
+<script src="pagina.js?v=9" defer></script>
 </body>
 </html>
