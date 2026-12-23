@@ -17,6 +17,8 @@ try {
 
 const js = leer('pagina.js');
 const html = leer('index.html');
+const versiones = [...html.matchAll(/(?:temas\.css|estilos\.css|pagina\.js)\?v=(\w+)/g)].map(m => m[1]);
+if (versiones.length !== 3 || new Set(versiones).size !== 1) errores.push(`index.html: las versiones de temas.css, estilos.css y pagina.js deben ser el mismo número (hay: ${versiones.join(', ') || 'ninguna'})`);
 const temas = [...js.matchAll(/^\s{2}(\w+):\s*\{ nombre:/gm)].map(m => m[1]);
 const iconos = [...html.matchAll(/<symbol id="i-([\w-]+)"/g)].map(m => m[1]);
 const tipos = ['enlace', 'destacado', 'librerias', 'instagram', 'spotify', 'cuenta', 'seccion'];
