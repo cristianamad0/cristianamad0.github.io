@@ -59,12 +59,14 @@
     {
       "tipo": "enlace",
       "titulo": "Pinterest",
+      "usuario": "cristianamad0",
       "icono": "pinterest",
       "url": "https://www.pinterest.com/CristianAmad0/"
     },
     {
       "tipo": "enlace",
       "titulo": "Facebook",
+      "usuario": "Cristian Amado",
       "icono": "facebook",
       "url": "https://www.facebook.com/cristianfarid.amadopena.7"
     }
