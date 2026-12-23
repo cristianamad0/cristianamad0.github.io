@@ -25,7 +25,7 @@ const TEXTOS = {
   es: {
     verLibrerias: n => `Ver las ${n} librerías`, ocultarLista: 'Ocultar la lista', compartir: x => `Compartir ${x}`,
     escuchar: (x, a) => `Escuchar ${x}${a ? ', de ' + a : ''}`, enSpotify: x => `${x} en Spotify`, cancion: 'Canción',
-    estrellas: n => `${n} estrellas`, copiado: 'Enlace copiado',
+    estrellas: n => `${n} estrellas`, copiado: 'Enlace copiado', nuevaVersion: 'Nueva versión', ultimoCambio: 'Último cambio',
     falta: n => n === 1 ? 'Falta 1 día' : `Faltan ${n} días`, hoy: '¡Es hoy!', hace: n => n === 1 ? 'Fue ayer' : `Hace ${n} días`,
     error: 'No se pudo cargar la página. Mientras tanto, mis proyectos están en ',
     qr: 'Mostrar el código QR de esta página', temas: 'Cambiar el tema de la página', compartirPagina: 'Compartir esta página',
@@ -36,7 +36,7 @@ const TEXTOS = {
   en: {
     verLibrerias: n => `See all ${n} libraries`, ocultarLista: 'Hide the list', compartir: x => `Share ${x}`,
     escuchar: (x, a) => `Play ${x}${a ? ' by ' + a : ''}`, enSpotify: x => `${x} on Spotify`, cancion: 'Song',
-    estrellas: n => `${n} stars`, copiado: 'Link copied',
+    estrellas: n => `${n} stars`, copiado: 'Link copied', nuevaVersion: 'New release', ultimoCambio: 'Latest change',
     falta: n => n === 1 ? '1 day to go' : `${n} days to go`, hoy: "It's today!", hace: n => n === 1 ? 'Yesterday' : `${n} days ago`,
     error: "The page couldn't load. Meanwhile, my projects are at ",
     qr: "Show this page's QR code", temas: "Change the page's theme", compartirPagina: 'Share this page',
@@ -217,6 +217,23 @@ const BLOQUES = {
       url ? el('a', { href: url, 'data-goatcounter-click': b.id || slug(b.titulo) }, contenido) : el('div', { class: 'card-body' }, contenido));
   },
 
+  // Lo último que publicaste en GitHub: la versión más reciente y el último cambio. Si GitHub no
+  // responde, la tarjeta no aparece.
+  actividad(b) {
+    if (!/^[A-Za-z0-9-]+$/.test(b.usuario || '')) return null;
+    const filas = el('div', { class: 'actividad' });
+    const tarjeta = el('div', { class: 'item card', hidden: true },
+      el('div', { class: 'card-body' }, etiqueta({ ...b, usuario: null }, b.subtitulo ? 'cohete' : null), filas));
+    cargarActividad(b.usuario, b.excluir || [b.usuario + '.github.io']).then(({ version, cambio }) => {
+      const fila = (icon, que, nombre, url, fecha) => el('a', { href: url, 'data-goatcounter-click': 'actividad-' + slug(nombre) },
+        icono(icon), el('span', {}, el('small', { text: que }), el('strong', { text: nombre })), el('time', { datetime: fecha, text: haceCuanto(fecha) }));
+      if (version) filas.append(fila('cohete', tx('nuevaVersion'), version.nombre, version.url, version.fecha));
+      if (cambio) filas.append(fila('commit', tx('ultimoCambio'), cambio.nombre, cambio.url, cambio.fecha));
+      if (version || cambio) tarjeta.hidden = false;
+    }).catch(() => {});
+    return tarjeta;
+  },
+
   seccion(b) {
     return b.titulo ? el('h2', { class: 'seccion', text: b.titulo }) : null;
   },
@@ -309,6 +326,45 @@ async function cargarDatosDeGitHub(usuario, ul) {
     if (lenguaje) meta.append(el('span', { class: 'lang', style: `--lang:${LENGUAJES[lenguaje] || '#888'}`, text: lenguaje }));
     if (estrellas > 0) meta.append(el('span', { 'aria-label': tx('estrellas')(estrellas) }, icono('estrella'), String(estrellas)));
   });
+}
+
+// --- Actividad pública en GitHub (una consulta, guardada una hora) ---
+
+async function cargarActividad(usuario, excluir) {
+  const clave = 'actividad:' + usuario;
+  let eventos = null;
+  try {
+    const guardado = JSON.parse(sessionStorage.getItem(clave) || 'null');
+    if (guardado && Date.now() - guardado.t < 3600e3) eventos = guardado.d;
+  } catch {}
+  if (!eventos) {
+    const r = await fetch(`https://api.github.com/users/${encodeURIComponent(usuario)}/events/public?per_page=100`);
+    if (!r.ok) throw new Error('GitHub respondió ' + r.status);
+    eventos = (await r.json()).map(e => ({
+      tipo: e.type, repo: e.repo?.name || '', fecha: e.created_at,
+      accion: e.payload?.action, fusionado: !!e.payload?.pull_request?.merged,
+      version: e.payload?.release?.tag_name, url: e.payload?.release?.html_url,
+    }));
+    try { sessionStorage.setItem(clave, JSON.stringify({ t: Date.now(), d: eventos })); } catch {}
+  }
+  const corto = repo => repo.split('/').pop();
+  const visibles = eventos.filter(e => !excluir.includes(corto(e.repo)));
+  const v = visibles.find(e => e.tipo === 'ReleaseEvent' && e.accion === 'published' && e.version);
+  const c = visibles.find(e => e.tipo === 'PushEvent' || (e.tipo === 'PullRequestEvent' && e.accion === 'closed' && e.fusionado));
+  return {
+    version: v && { nombre: `${corto(v.repo)} ${v.version}`, url: v.url || `https://github.com/${v.repo}/releases`, fecha: v.fecha },
+    cambio: c && { nombre: corto(c.repo), url: `https://github.com/${c.repo}/commits`, fecha: c.fecha },
+  };
+}
+
+// "hace 5 días", "hace 2 horas"… en el idioma de la página.
+function haceCuanto(fecha) {
+  const segundos = (new Date(fecha) - Date.now()) / 1000;
+  const formato = new Intl.RelativeTimeFormat(idioma, { numeric: 'auto' });
+  for (const [unidad, s] of [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]]) {
+    if (Math.abs(segundos) >= s) return formato.format(Math.round(segundos / s), unidad);
+  }
+  return formato.format(0, 'minute');
 }
 
 // --- Temas ---

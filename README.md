@@ -31,6 +31,7 @@ Todo lo que se ve en la página sale de **`config.json`**: el tema, el nombre, l
 | `spotify` | Canciones para escuchar ahí mismo | `titulo`, `subtitulo`, `canciones` (cada una con `id` y `nombre`), `url`, `boton` |
 | `cuenta` | Cuenta regresiva a una fecha | `titulo`, `fecha` (AAAA-MM-DD), y opcional `url` |
 | `seccion` | Un título pequeño para separar grupos | `titulo` |
+| `actividad` | Tu última versión publicada y tu último cambio en GitHub, con hace cuánto | `titulo`, `usuario`, y opcional `excluir` (repos que no quieres mostrar) |
 | `contacto` | Botón que guarda tu contacto en el celular de quien lo toca | `titulo`, `subtitulo` |
 
 Ejemplos para copiar:
