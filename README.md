@@ -52,7 +52,7 @@ Toda la página sale en el idioma de `"idioma"` en `config.json`: `"en"` (inglé
 
 Si cambias el idioma, cambia también la descripción en las etiquetas del inicio de `index.html` (son las de la vista previa al compartir) y vuelve a crear `contacto.vcf`.
 
-Las estrellas de GitHub solo salen cuando un repo tiene al menos una. El `id` de una canción de Spotify es el código que va después de `/track/` en su enlace.
+Las estrellas de GitHub solo salen cuando un repo tiene al menos una. El `id` de una canción de Spotify es el código que va después de `/track/` en su enlace. El `color` (opcional, como `"#295e00"`) es el del fondo de la tarjeta que Spotify le pone a esa canción; las barritas y la línea de avance usan ese tono. Sin `color`, usan el color del tema.
 
 **Íconos disponibles:** `github`, `instagram`, `spotify`, `tiktok`, `pinterest`, `facebook`, `youtube`, `whatsapp`, `x`, `linkedin`, `discord`, `twitch`, `correo`, `enlace`, `codigo`, `musica`, `estrella`, `calendario`, `ubicacion`, `juego`, `web`. Son de [Tabler Icons](https://tabler.io/icons) (MIT) y están dentro de `index.html`.
 

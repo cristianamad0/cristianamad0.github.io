@@ -19,6 +19,9 @@
 [data-tema="oscuro"] .bg::before{inset:-25%;background:var(--foto) center/cover no-repeat;filter:blur(70px) saturate(1.4);opacity:.55}
 [data-tema="oscuro"] .bg::after{background:linear-gradient(180deg,rgba(20,20,20,.15) 0%,rgba(20,20,20,.55) 45%,rgba(20,20,20,.9) 100%)}
 
+/* En los temas claros, las barritas de Spotify usan el tono oscuro del color de cada canción */
+[data-tema="vidrio"] .cancion,[data-tema="claro"] .cancion,[data-tema="neo"] .cancion,[data-tema="papel"] .cancion{--color-cancion:var(--cancion-oscura,var(--acento))}
+
 /* Vidrio: tarjetas translúcidas sobre manchas de color */
 [data-tema="vidrio"]{
   --fondo:#e9eefc;--texto:#0d1f2d;--suave:#4a5d6e;--bio:#24384a;--pie:#4a5d6e;

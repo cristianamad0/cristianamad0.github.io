@@ -76,12 +76,13 @@ h1{font-family:var(--letra-titulo,inherit);font-size:28px;margin:18px 0 6px;lett
 .music iframe{width:100%;height:80px;border:0;border-radius:12px;display:block;background:#121212}
 .canciones{list-style:none;padding:0;width:100%;display:grid;gap:4px;text-align:left}
 .cancion{position:relative;width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;border:0;border-radius:12px;background:transparent;color:var(--texto);font:inherit;text-align:left;cursor:pointer;overflow:hidden;-webkit-tap-highlight-color:transparent}
+.cancion{--color-cancion:var(--cancion-clara,var(--acento))}
 .cancion:hover{background:var(--hover)}
 .cancion[aria-pressed="true"]{background:var(--pildora)}
 .num{flex:none;width:22px;height:22px;display:grid;place-items:center;color:var(--suave);font-variant-numeric:tabular-nums}
 .num b{font-weight:600}
 .eq{display:none;align-items:flex-end;gap:3px;height:16px}
-.eq span{width:4px;height:100%;border-radius:2px;background:var(--acento);transform-origin:bottom;transform:scaleY(.35)}
+.eq span{width:4px;height:100%;border-radius:2px;background:var(--color-cancion);transform-origin:bottom;transform:scaleY(.35)}
 .cancion[aria-pressed="true"] .num b{display:none}
 .cancion[aria-pressed="true"] .eq{display:flex}
 .cancion.sonando .eq span{animation:eq .9s ease-in-out infinite}
@@ -91,7 +92,7 @@ h1{font-family:var(--letra-titulo,inherit);font-size:28px;margin:18px 0 6px;lett
 .datos{display:flex;flex-direction:column;min-width:0}
 .datos strong{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .datos small{font-size:13px;color:var(--suave)}
-.avance{position:absolute;left:0;bottom:0;height:3px;width:var(--avance,0%);background:var(--acento);transition:width .4s linear}
+.avance{position:absolute;left:0;bottom:0;height:3px;width:var(--avance,0%);background:var(--color-cancion);transition:width .4s linear}
 .music .follow{margin-top:4px}
 .music .follow:hover{background:var(--pildora-hover)}
 .music .more{top:34px}

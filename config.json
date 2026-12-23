@@ -64,9 +64,9 @@
       "titulo": "En repeat",
       "subtitulo": "Lo que estoy escuchando",
       "canciones": [
-        { "id": "0JCG4FU6reipiFnJ0sGloH", "titulo": "Завод (Zavod)", "artista": "ZAPRAVKA" },
-        { "id": "1HWbpfmzt1YplLceHgirCv", "titulo": "Virgen", "artista": "Adolescent's Orquesta" },
-        { "id": "3hs125LehJcsqxtgvzlU9e", "titulo": "La Funa", "artista": "Alcolirykoz" }
+        { "id": "0JCG4FU6reipiFnJ0sGloH", "titulo": "Завод (Zavod)", "artista": "ZAPRAVKA", "color": "#295e00" },
+        { "id": "1HWbpfmzt1YplLceHgirCv", "titulo": "Virgen", "artista": "Adolescent's Orquesta", "color": "#232f3e" },
+        { "id": "3hs125LehJcsqxtgvzlU9e", "titulo": "La Funa", "artista": "Alcolirykoz", "color": "#901c1b" }
       ],
       "url": "https://open.spotify.com/user/n2bxbq7txkub15xv89tsetq7r",
       "boton": "Mi perfil de Spotify",
