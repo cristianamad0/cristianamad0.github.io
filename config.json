@@ -51,13 +51,6 @@
       ]
     },
     {
-      "tipo": "actividad",
-      "titulo": "Lo último que publiqué",
-      "usuario": "cristianamad0",
-      "excluir": ["cristianamad0.github.io"],
-      "en": { "titulo": "What I shipped lately" }
-    },
-    {
       "tipo": "instagram",
       "titulo": "Instagram",
       "usuario": "cristianamad0",
