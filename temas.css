@@ -1,0 +1,110 @@
+/*
+  Temas de la página. El tema se escoge en config.json ("tema"), y los visitantes pueden
+  cambiarlo con el botón de la paleta si "cambiarTema" está en true.
+
+  Para crear un tema nuevo: copia uno de estos bloques, cámbiale el nombre en
+  [data-tema="..."] y los colores, y agrégalo a la lista TEMAS al inicio de pagina.js.
+*/
+
+/* Oscuro: el diseño original, con la foto de perfil desenfocada de fondo */
+:root,[data-tema="oscuro"]{
+  --fondo:#141414;--texto:#f5f5f5;--suave:#b5b5b5;--bio:#eaeaea;--pie:#8a8a8a;
+  --letra:system-ui,-apple-system,"Segoe UI",sans-serif;
+  --tarjeta:#000;--radio:18px;--hover:#1c1c1c;--acento:#ff6b6b;
+  --pildora:#1f1f1f;--pildora-hover:#2a2a2a;
+  --boton:rgba(0,0,0,.35);--boton-hover:rgba(0,0,0,.55);--boton-texto:#fff;
+  --destacado:linear-gradient(135deg,#1d1d1d,#000 60%);--borde-destacado:1px solid #2c2c2c;
+  --repo:#141414;--repo-hover:#1f1f1f;
+}
+[data-tema="oscuro"] .bg::before{inset:-25%;background:var(--foto) center/cover no-repeat;filter:blur(70px) saturate(1.4);opacity:.55}
+[data-tema="oscuro"] .bg::after{background:linear-gradient(180deg,rgba(20,20,20,.15) 0%,rgba(20,20,20,.55) 45%,rgba(20,20,20,.9) 100%)}
+
+/* Vidrio: tarjetas translúcidas sobre manchas de color */
+[data-tema="vidrio"]{
+  --fondo:#e9eefc;--texto:#0d1f2d;--suave:#4a5d6e;--bio:#24384a;--pie:#4a5d6e;
+  --tarjeta:rgba(255,255,255,.55);--borde-tarjeta:1px solid rgba(255,255,255,.75);
+  --filtro-tarjeta:blur(16px) saturate(1.4);--sombra-tarjeta:0 8px 32px rgba(13,31,45,.08);
+  --radio:22px;--hover:rgba(255,255,255,.6);--acento:#6d28d9;
+  --pildora:rgba(255,255,255,.75);--pildora-hover:#fff;
+  --boton:rgba(255,255,255,.55);--boton-hover:rgba(255,255,255,.85);--boton-texto:#0d1f2d;--borde-boton:1px solid rgba(255,255,255,.75);
+  --destacado:rgba(255,255,255,.7);--borde-destacado:1px solid #fff;
+  --repo:rgba(255,255,255,.55);--repo-hover:rgba(255,255,255,.9);
+}
+[data-tema="vidrio"] .bg::before{background:
+  radial-gradient(40% 35% at 15% 20%,#ffb3d9 0,transparent 70%),
+  radial-gradient(45% 40% at 85% 30%,#a5c8ff 0,transparent 70%),
+  radial-gradient(50% 40% at 30% 85%,#9ff0d8 0,transparent 70%),
+  radial-gradient(40% 35% at 90% 90%,#d7b8ff 0,transparent 70%)}
+
+/* Claro: blanco y sencillo */
+[data-tema="claro"]{
+  --fondo:#f5f5f3;--texto:#111;--suave:#666;--bio:#333;--pie:#888;
+  --tarjeta:#fff;--borde-tarjeta:1px solid #e6e6e3;--sombra-tarjeta:0 1px 2px rgba(0,0,0,.04);
+  --radio:14px;--hover:#f0f0ee;--acento:#e11d48;
+  --pildora:#f0f0ee;--pildora-hover:#e6e6e3;
+  --boton:#fff;--boton-hover:#f0f0ee;--boton-texto:#111;--borde-boton:1px solid #e6e6e3;
+  --destacado:#fff;--borde-destacado:1px solid #111;
+  --repo:#f7f7f5;--repo-hover:#efefec;
+}
+
+/* Neo: bordes gruesos, sombras duras y colores fuertes */
+[data-tema="neo"]{
+  --fondo:#fff5d6;--texto:#000;--suave:#2a2a2a;--bio:#000;--pie:#2a2a2a;
+  --letra-titulo:"Arial Black","Archivo Black",system-ui,sans-serif;--peso-titulo:900;
+  --tarjeta:#fff;--borde-tarjeta:3px solid #000;--sombra-tarjeta:6px 6px 0 #000;
+  --hover-tarjeta:translate(-2px,-2px);--sombra-hover:8px 8px 0 #000;
+  --radio:10px;--hover:#ffe066;--acento:#000;
+  --pildora:#ffd23f;--pildora-hover:#ffbf00;
+  --boton:#fff;--boton-hover:#ffd23f;--boton-texto:#000;--borde-boton:3px solid #000;--sombra-boton:4px 4px 0 #000;--radio-boton:10px;
+  --destacado:#ff90e8;--repo:#fff;--borde-repo:2px solid #000;--repo-hover:#c4f1f9;
+  --borde-foto:3px solid #000;--sombra-foto:5px 5px 0 #000;
+}
+[data-tema="neo"] .links > .item:nth-child(4n+2){background:#a0f0ed}
+[data-tema="neo"] .links > .item:nth-child(4n+3){background:#ffd23f}
+[data-tema="neo"] .links > .item:nth-child(4n){background:#b8f5a0}
+[data-tema="neo"] .featured .tag{background:#000;color:#fff;padding:2px 8px;border-radius:4px}
+[data-tema="neo"] .follow,[data-tema="neo"] .toggle{border:2px solid #000}
+
+/* Terminal: letra de código, verde sobre negro y líneas de pantalla vieja */
+[data-tema="terminal"]{
+  --fondo:#0c0f0a;--texto:#c8e6a0;--suave:#6b8a52;--bio:#a8c884;--pie:#6b8a52;
+  --letra:ui-monospace,"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace;
+  --tarjeta:#11150f;--borde-tarjeta:1px solid #2a3322;--radio:4px;--hover:#1d2418;--acento:#7dff42;--icono:#7dff42;
+  --pildora:#1d2418;--pildora-hover:#26301f;
+  --boton:#11150f;--boton-hover:#1d2418;--boton-texto:#7dff42;--borde-boton:1px solid #2a3322;--radio-boton:4px;
+  --destacado:#11150f;--borde-destacado:1px solid #7dff42;
+  --repo:#0c0f0a;--borde-repo:1px dashed #2a3322;--repo-hover:#1d2418;
+  --radio-foto:6px;--borde-foto:1px solid #7dff42;
+}
+[data-tema="terminal"] .bg::after{background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);pointer-events:none}
+[data-tema="terminal"] .avatar{filter:grayscale(1) sepia(1) hue-rotate(50deg) saturate(2.5)}
+[data-tema="terminal"] .label strong::before{content:"> ";color:var(--acento)}
+[data-tema="terminal"] h1::after{content:"_";color:var(--acento);animation:cursor 1s steps(1) infinite}
+@keyframes cursor{50%{opacity:0}}
+
+/* Papel: tonos cálidos, como una tarjeta impresa */
+[data-tema="papel"]{
+  --fondo:#fef6ee;--texto:#2d2419;--suave:#7a6b58;--bio:#4a3d2e;--pie:#7a6b58;
+  --letra:ui-rounded,"SF Pro Rounded","Nunito","Segoe UI",system-ui,sans-serif;
+  --letra-titulo:Georgia,"Iowan Old Style","Times New Roman",serif;
+  --tarjeta:#fffaf2;--borde-tarjeta:1px solid #e8dcc8;--sombra-tarjeta:0 2px 0 rgba(45,36,25,.04),0 8px 24px rgba(45,36,25,.06);
+  --radio:20px;--hover:#fde4d8;--acento:#e07856;--icono:#e07856;
+  --pildora:#fde4d8;--pildora-hover:#fbd3c1;
+  --boton:#fffaf2;--boton-hover:#fde4d8;--boton-texto:#2d2419;--borde-boton:1px solid #e8dcc8;
+  --destacado:#fffaf2;--borde-destacado:1px dashed #e07856;
+  --repo:#fef6ee;--repo-hover:#fde4d8;
+}
+[data-tema="papel"] .bg::before{background:radial-gradient(rgba(45,36,25,.07) 1px,transparent 1.5px) 0 0/18px 18px}
+
+/* Pantano: verde ogro, para parchar con Shrek */
+[data-tema="pantano"]{
+  --fondo:#141c0b;--texto:#eaf5d3;--suave:#a9bf86;--bio:#d4e6b0;--pie:#a9bf86;
+  --letra-titulo:"Trebuchet MS",system-ui,sans-serif;--peso-titulo:800;
+  --tarjeta:rgba(31,45,15,.85);--borde-tarjeta:1px solid #4a6b1c;--radio:22px;--hover:#2b3d14;--acento:#c6e548;--icono:#c6e548;
+  --pildora:#3b5a12;--pildora-hover:#4a7016;
+  --boton:rgba(20,28,11,.6);--boton-hover:#2b3d14;--boton-texto:#c6e548;--borde-boton:1px solid #4a6b1c;
+  --destacado:linear-gradient(135deg,#3b5a12,#1f2d0f);--borde-destacado:1px solid #6b8f22;
+  --repo:#1a260c;--repo-hover:#25360f;
+  --borde-foto:3px solid #c6e548;
+}
+[data-tema="pantano"] .bg::before{background:radial-gradient(70% 45% at 50% 0%,#3b5a12 0,transparent 70%),radial-gradient(60% 40% at 50% 100%,#2b3d14 0,transparent 70%)}

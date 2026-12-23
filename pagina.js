@@ -1,0 +1,314 @@
+// Arma la página con lo que dice config.json. Para cambiar enlaces, textos o tema, edita config.json.
+
+// Temas disponibles. El nombre de la izquierda es el que va en "tema" en config.json.
+// "barra" es el color de la barra del navegador en el celular; "muestra", los colores del botón en el selector.
+const TEMAS = {
+  oscuro:   { nombre: 'Oscuro',   barra: '#141414', muestra: ['#141414', '#000000', '#ff6b6b'] },
+  vidrio:   { nombre: 'Vidrio',   barra: '#e9eefc', muestra: ['#dfe7ff', '#ffffff', '#6d28d9'] },
+  claro:    { nombre: 'Claro',    barra: '#f5f5f3', muestra: ['#f5f5f3', '#ffffff', '#e11d48'] },
+  neo:      { nombre: 'Neo',      barra: '#fff5d6', muestra: ['#fff5d6', '#ff90e8', '#000000'] },
+  terminal: { nombre: 'Terminal', barra: '#0c0f0a', muestra: ['#0c0f0a', '#11150f', '#7dff42'] },
+  papel:    { nombre: 'Papel',    barra: '#fef6ee', muestra: ['#fef6ee', '#fffaf2', '#e07856'] },
+  pantano:  { nombre: 'Pantano',  barra: '#141c0b', muestra: ['#1f2d0f', '#3b5a12', '#c6e548'] },
+};
+
+// Colores de los lenguajes en la lista de librerías (los mismos que usa GitHub).
+const LENGUAJES = { Java: '#b07219', TypeScript: '#3178c6', JavaScript: '#f1e05a', Python: '#3572A5', Kotlin: '#A97BFF', HTML: '#e34c26', CSS: '#663399', Shell: '#89e051' };
+
+const raiz = document.documentElement;
+const main = document.querySelector('main');
+const lista = document.querySelector('.links');
+let temaDelDueño = 'oscuro';
+
+// --- Utilidades ---
+
+function el(tag, atributos = {}, ...hijos) {
+  const nodo = document.createElement(tag);
+  for (const [k, v] of Object.entries(atributos)) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k === 'class') nodo.className = v;
+    else if (k === 'text') nodo.textContent = v;
+    else if (k === 'style') nodo.style.cssText = v;
+    else nodo.setAttribute(k, v === true ? '' : v);
+  }
+  for (const h of hijos.flat()) if (h) nodo.append(h);
+  return nodo;
+}
+
+function icono(nombre) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'icon');
+  svg.setAttribute('aria-hidden', 'true');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  use.setAttribute('href', '#i-' + (document.getElementById('i-' + nombre) ? nombre : 'enlace'));
+  svg.append(use);
+  return svg;
+}
+
+// Solo deja pasar enlaces web, correo, teléfono o archivos de esta misma página.
+function urlSegura(url) {
+  if (typeof url !== 'string' || !url.trim()) return null;
+  try {
+    const u = new URL(url, location.href);
+    return ['https:', 'http:', 'mailto:', 'tel:'].includes(u.protocol) ? u.href : null;
+  } catch { return null; }
+}
+
+function slug(texto) {
+  return String(texto || 'enlace').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+}
+
+function botonCompartir(url, titulo) {
+  return el('button', { class: 'more', type: 'button', 'data-share': url, 'data-title': titulo, 'aria-label': 'Compartir ' + titulo }, icono('puntos'));
+}
+
+// Título del botón, con la etiqueta de arriba y el texto pequeño de abajo (subtítulo o usuario).
+function etiqueta(b, iconoPequeño) {
+  const pequeño = b.subtitulo || b.usuario;
+  return el('span', { class: 'label' },
+    b.etiqueta && el('span', { class: 'tag', text: b.etiqueta }),
+    el('strong', { text: b.titulo }),
+    pequeño && el('small', {}, iconoPequeño ? icono(iconoPequeño) : null, pequeño));
+}
+
+// --- Tipos de bloque ---
+
+const BLOQUES = {
+  enlace(b) {
+    const url = urlSegura(b.url);
+    if (!url) return null;
+    return el('div', { class: 'item' },
+      el('a', { href: url, rel: b.mio === false ? null : 'me', 'data-goatcounter-click': b.id || slug(b.titulo) }, icono(b.icono), etiqueta(b, b.usuario && !b.subtitulo ? b.icono : null)),
+      b.compartir === false ? null : botonCompartir(url, b.titulo));
+  },
+
+  destacado(b) {
+    const nodo = BLOQUES.enlace(b);
+    nodo?.classList.add('featured');
+    return nodo;
+  },
+
+  librerias(b) {
+    const usuario = b.usuario;
+    const perfil = 'https://github.com/' + encodeURIComponent(usuario);
+    const repos = (b.repos || []).filter(r => r && r.nombre);
+    const idLista = 'repos-' + slug(usuario);
+    const ul = el('ul', { class: 'repos', id: idLista, hidden: true },
+      repos.map(r => el('li', {},
+        el('a', { href: perfil + '/' + encodeURIComponent(r.nombre), 'data-repo': r.nombre, 'data-goatcounter-click': 'repo-' + slug(r.nombre) },
+          el('strong', { text: r.nombre }),
+          r.nota && el('small', { text: r.nota }),
+          el('span', { class: 'meta' })))));
+    const boton = el('button', { class: 'toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': idLista },
+      `Ver las ${repos.length} librerías`, icono('flecha'));
+    boton.addEventListener('click', () => {
+      const abrir = ul.hidden;
+      ul.hidden = !abrir;
+      boton.setAttribute('aria-expanded', String(abrir));
+      boton.firstChild.textContent = abrir ? 'Ocultar la lista' : `Ver las ${repos.length} librerías`;
+    });
+    if (b.estrellas !== false) cargarDatosDeGitHub(usuario, ul);
+    return el('div', { class: 'item featured' },
+      el('a', { href: perfil, rel: 'me', 'data-goatcounter-click': b.id || 'librerias' }, icono(b.icono || 'codigo'), etiqueta(b)),
+      botonCompartir(perfil, b.titulo),
+      repos.length ? boton : null,
+      repos.length ? ul : null);
+  },
+
+  instagram(b) {
+    const url = urlSegura(b.url);
+    if (!url) return null;
+    const fotos = (b.fotos || []).slice(0, 5);
+    return el('div', { class: 'item card' },
+      el('a', { href: url, rel: 'me', 'data-goatcounter-click': b.id || 'instagram' },
+        fotos.length ? el('div', { class: 'grid' }, fotos.map((f, i) => el('img', { src: f, alt: '', loading: i ? 'lazy' : null }))) : null,
+        etiqueta(b, 'instagram'),
+        b.boton && el('span', { class: 'follow', text: b.boton })),
+      botonCompartir(url, b.titulo));
+  },
+
+  spotify(b) {
+    const url = urlSegura(b.url);
+    const canciones = (b.canciones || []).filter(c => /^[A-Za-z0-9]{22}$/.test(c.id || ''));
+    return el('div', { class: 'item card music' },
+      el('div', { class: 'card-body' },
+        etiqueta({ ...b, usuario: null }, 'spotify'),
+        canciones.map(c => el('iframe', {
+          title: (c.nombre || 'Canción') + ' en Spotify',
+          src: `https://open.spotify.com/embed/track/${c.id}?utm_source=generator&theme=0`,
+          height: '80', loading: 'lazy',
+          allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',
+        })),
+        url && b.boton && el('a', { class: 'follow', href: url, rel: 'me', 'data-goatcounter-click': b.id || 'spotify', text: b.boton })),
+      url ? botonCompartir(url, b.titulo) : null);
+  },
+
+  cuenta(b) {
+    const fecha = /^\d{4}-\d{2}-\d{2}$/.test(b.fecha || '') ? new Date(b.fecha + 'T00:00:00') : null;
+    if (!fecha || isNaN(fecha)) return null;
+    const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+    const dias = Math.round((fecha - hoy) / 86400000);
+    const texto = dias > 0 ? (dias === 1 ? 'Falta 1 día' : `Faltan ${dias} días`) : dias === 0 ? '¡Es hoy!' : (dias === -1 ? 'Fue ayer' : `Hace ${-dias} días`);
+    const contenido = [el('span', { class: 'numero', text: dias === 0 ? '🎉' : String(Math.abs(dias)) }),
+      el('span', { class: 'label' }, el('strong', { text: b.titulo }), el('small', { text: texto }))];
+    const url = urlSegura(b.url);
+    return el('div', { class: 'item card cuenta' },
+      url ? el('a', { href: url, 'data-goatcounter-click': b.id || slug(b.titulo) }, contenido) : el('div', { class: 'card-body' }, contenido));
+  },
+
+  seccion(b) {
+    return b.titulo ? el('h2', { class: 'seccion', text: b.titulo }) : null;
+  },
+};
+
+// --- Estrellas y lenguajes desde GitHub (una sola consulta, guardada una hora) ---
+
+async function cargarDatosDeGitHub(usuario, ul) {
+  const clave = 'github:' + usuario;
+  let datos = null;
+  try {
+    const guardado = JSON.parse(sessionStorage.getItem(clave) || 'null');
+    if (guardado && Date.now() - guardado.t < 3600e3) datos = guardado.d;
+  } catch {}
+  if (!datos) {
+    try {
+      const r = await fetch(`https://api.github.com/users/${encodeURIComponent(usuario)}/repos?per_page=100`);
+      if (!r.ok) return;
+      datos = {};
+      for (const repo of await r.json()) datos[repo.name] = [repo.stargazers_count, repo.language];
+      try { sessionStorage.setItem(clave, JSON.stringify({ t: Date.now(), d: datos })); } catch {}
+    } catch { return; }
+  }
+  ul.querySelectorAll('[data-repo]').forEach(a => {
+    const info = datos[a.dataset.repo];
+    if (!info) return;
+    const [estrellas, lenguaje] = info;
+    const meta = a.querySelector('.meta');
+    if (lenguaje) meta.append(el('span', { class: 'lang', style: `--lang:${LENGUAJES[lenguaje] || '#888'}`, text: lenguaje }));
+    if (estrellas > 0) meta.append(el('span', { 'aria-label': `${estrellas} estrellas` }, icono('estrella'), String(estrellas)));
+  });
+}
+
+// --- Temas ---
+
+function aplicarTema(nombre) {
+  const tema = TEMAS[nombre] ? nombre : 'oscuro';
+  raiz.dataset.tema = tema;
+  document.querySelector('meta[name="theme-color"]').setAttribute('content', TEMAS[tema].barra);
+  document.querySelectorAll('.temas button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tema === tema)));
+}
+
+function temaGuardado() {
+  try { return localStorage.getItem('tema'); } catch { return null; }
+}
+
+function prepararSelectorDeTemas() {
+  const ventana = document.getElementById('ventana-temas');
+  const cuadricula = ventana.querySelector('.temas');
+  for (const [clave, t] of Object.entries(TEMAS)) {
+    const [fondo, tarjeta, acento] = t.muestra;
+    const b = el('button', { type: 'button', 'data-tema': clave, 'aria-pressed': 'false' },
+      el('span', { class: 'muestra', style: `background:${fondo}` },
+        el('i', { style: `background:${tarjeta};width:80%;outline:1px solid rgba(0,0,0,.08)` }),
+        el('i', { style: `background:${acento};width:50%` })),
+      t.nombre);
+    b.addEventListener('click', () => {
+      aplicarTema(clave);
+      try { clave === temaDelDueño ? localStorage.removeItem('tema') : localStorage.setItem('tema', clave); } catch {}
+    });
+    cuadricula.append(b);
+  }
+  document.getElementById('abrir-temas').hidden = false;
+  document.getElementById('abrir-temas').addEventListener('click', () => { aplicarTema(raiz.dataset.tema); ventana.showModal(); });
+  document.getElementById('cerrar-temas').addEventListener('click', () => ventana.close());
+  ventana.addEventListener('click', e => { if (e.target === ventana) ventana.close(); });
+}
+
+// --- Armar la página ---
+
+function armar(config) {
+  temaDelDueño = TEMAS[config.tema] ? config.tema : 'oscuro';
+  if (config.cambiarTema !== false) prepararSelectorDeTemas();
+  aplicarTema((config.cambiarTema !== false && TEMAS[temaGuardado()]) ? temaGuardado() : temaDelDueño);
+
+  const p = config.perfil || {};
+  if (p.foto) {
+    document.querySelector('.avatar').src = p.foto;
+    raiz.style.setProperty('--foto', `url("${encodeURI(p.foto)}")`);
+  }
+  if (p.textoFoto) document.querySelector('.avatar').alt = p.textoFoto;
+  if (p.nombre) document.querySelector('h1').textContent = p.nombre;
+  if (p.bio) document.querySelector('.bio').textContent = p.bio;
+  if (p.golpe) document.querySelector('.pow').textContent = p.golpe;
+  if (config.pie) document.querySelector('footer').textContent = config.pie;
+
+  let i = 0;
+  for (const b of config.bloques || []) {
+    if (!b || b.oculto) continue;
+    const crear = BLOQUES[b.tipo];
+    if (!crear) { console.warn('Tipo de bloque desconocido en config.json:', b.tipo); continue; }
+    const nodo = crear(b);
+    if (!nodo) { console.warn('Bloque incompleto en config.json:', b); continue; }
+    nodo.style.setProperty('--i', i++);
+    lista.append(nodo);
+  }
+}
+
+function avisarError(error) {
+  console.error(error);
+  lista.append(el('p', { class: 'aviso' },
+    'No se pudo cargar la página. Mientras tanto, mis proyectos están en ',
+    el('a', { href: 'https://github.com/cristianamad0', text: 'github.com/cristianamad0' }), '.'));
+}
+
+// Contador de visitas y clics, sin cookies (https://www.goatcounter.com). Se carga después de armar
+// la página para que cuente los toques en los botones.
+function cargarContador() {
+  if (!/\.github\.io$/.test(location.hostname)) return;
+  const s = el('script', { 'data-goatcounter': 'https://cristianamad0.goatcounter.com/count', async: true, src: 'https://gc.zgo.at/count.js' });
+  document.body.append(s);
+}
+
+const temaPrevio = temaGuardado();
+if (TEMAS[temaPrevio]) raiz.dataset.tema = temaPrevio;
+
+fetch('config.json', { cache: 'no-cache' })
+  .then(r => { if (!r.ok) throw new Error('config.json respondió ' + r.status); return r.json(); })
+  .then(armar)
+  .catch(avisarError)
+  .finally(() => { main.classList.add('listo'); cargarContador(); });
+
+// --- Compartir, golpe de la chucha y QR ---
+
+const toast = document.querySelector('.toast');
+function notify(texto) {
+  toast.textContent = texto;
+  toast.classList.add('show');
+  clearTimeout(notify.t);
+  notify.t = setTimeout(() => toast.classList.remove('show'), 1800);
+}
+
+// Compartir: abre el menú de compartir del celular; en computador copia el enlace.
+document.addEventListener('click', async e => {
+  const btn = e.target.closest('[data-share]');
+  if (!btn) return;
+  const url = btn.dataset.share, title = btn.dataset.title;
+  if (navigator.share) {
+    try { await navigator.share({ title, url }); return; } catch (err) { if (err.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(url); notify('Enlace copiado'); }
+  catch { notify(url); }
+});
+
+const avatar = document.getElementById('avatar');
+avatar.addEventListener('click', () => {
+  avatar.classList.remove('punch');
+  void avatar.offsetWidth; // reinicia la animación si la tocan seguido
+  avatar.classList.add('punch');
+  if (navigator.vibrate) navigator.vibrate(30);
+});
+
+const qr = document.getElementById('qr');
+document.getElementById('open-qr').addEventListener('click', () => qr.showModal());
+document.getElementById('close-qr').addEventListener('click', () => qr.close());
+qr.addEventListener('click', e => { if (e.target === qr) qr.close(); });

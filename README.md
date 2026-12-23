@@ -4,12 +4,55 @@ Mi página de enlaces: **https://cristianamad0.github.io**. Reemplaza a Linktree
 
 ## Cómo cambiar algo
 
-- **Un enlace:** edita `index.html`. Cada botón es un bloque `<div class="item">` dentro de `<nav class="links">`. Para agregar uno, copia un bloque y cambia el enlace, el texto y el ícono (`#i-...`). Los íconos están al inicio del `<body>`, sacados de [Tabler Icons](https://tabler.io/icons) (MIT).
-- **Las fotos de Instagram:** reemplaza `ig-1.jpg` (la grande, 600×800) y `ig-2.jpg` a `ig-5.jpg` (cuadradas, 400×400). Súbelas sin la ubicación del celular; si no sabes cómo, pídeselo a Claude.
-- **La foto de perfil:** reemplaza `avatar.png` (cuadrada, 400×400). `preview.png` (1200×630) es la imagen que sale al compartir el enlace y `qr.png` es el código QR.
-- **La descripción:** cambia el texto de `<p class="bio">` y de las etiquetas `description` y `og:description`.
+Todo lo que se ve en la página sale de **`config.json`**: el tema, el nombre, la bio y cada botón. Se puede editar desde el celular en GitHub (abre el archivo y toca el lápiz). GitHub publica el cambio en uno o dos minutos.
 
-GitHub publica los cambios solo, en uno o dos minutos después de guardarlos en `main`.
+```json
+{
+  "tema": "oscuro",
+  "cambiarTema": true,
+  "perfil": { "nombre": "@cristianamad0", "bio": "A parchar con Shrek y el combo.", "foto": "avatar.png" },
+  "bloques": [ ... ],
+  "pie": "© 2026 cristianamad0"
+}
+```
+
+- **`tema`**: `oscuro`, `vidrio`, `claro`, `neo`, `terminal`, `papel` o `pantano`.
+- **`cambiarTema`**: con `true`, los visitantes ven un botón con una paleta para escoger otro tema (se les queda guardado en su celular). Con `false`, todos ven el tuyo.
+- **`bloques`**: los botones, en el orden en que salen. Para esconder uno sin borrarlo, agrégale `"oculto": true`.
+
+### Tipos de bloque
+
+| `tipo` | Qué muestra | Campos |
+| --- | --- | --- |
+| `enlace` | Un botón | `titulo`, `url`, `icono`, y opcional `usuario` o `subtitulo` |
+| `destacado` | Un botón resaltado | lo mismo que `enlace`, más `etiqueta` (el texto pequeño de arriba) |
+| `librerias` | Tus repos de GitHub, con lenguaje y estrellas en vivo | `titulo`, `usuario`, `repos` (cada uno con `nombre` y `nota`) |
+| `instagram` | Tarjeta con 5 fotos | `titulo`, `usuario`, `url`, `fotos`, `boton` |
+| `spotify` | Canciones para escuchar ahí mismo | `titulo`, `subtitulo`, `canciones` (cada una con `id` y `nombre`), `url`, `boton` |
+| `cuenta` | Cuenta regresiva a una fecha | `titulo`, `fecha` (AAAA-MM-DD), y opcional `url` |
+| `seccion` | Un título pequeño para separar grupos | `titulo` |
+
+Ejemplos para copiar:
+
+```json
+{ "tipo": "enlace", "titulo": "YouTube", "usuario": "cristianamad0", "icono": "youtube", "url": "https://www.youtube.com/@cristianamad0" }
+{ "tipo": "cuenta", "titulo": "Versión 1.0 de mis librerías", "fecha": "2027-01-15" }
+{ "tipo": "seccion", "titulo": "Mis redes" }
+```
+
+Las estrellas de GitHub solo salen cuando un repo tiene al menos una. El `id` de una canción de Spotify es el código que va después de `/track/` en su enlace.
+
+**Íconos disponibles:** `github`, `instagram`, `spotify`, `tiktok`, `pinterest`, `facebook`, `youtube`, `whatsapp`, `x`, `linkedin`, `discord`, `twitch`, `correo`, `enlace`, `codigo`, `musica`, `estrella`, `calendario`, `ubicacion`, `juego`, `web`. Son de [Tabler Icons](https://tabler.io/icons) (MIT) y están dentro de `index.html`.
+
+### Lo que no está en config.json
+
+- **La vista previa al compartir el enlace** (WhatsApp, Instagram, Facebook): las apps no leen `config.json`, así que si cambias el nombre o la bio, cámbialos también en las etiquetas `og:title`, `og:description` y `description` al inicio de `index.html`.
+- **Las fotos:** reemplaza `avatar.png` (400×400), `ig-1.jpg` (la grande, 600×800) e `ig-2.jpg` a `ig-5.jpg` (400×400). Súbelas sin la ubicación del celular. `preview.png` (1200×630) es la imagen de la vista previa y `qr.png` es el código QR.
+- **Los temas:** están en `temas.css`. Para crear uno, copia un bloque, cámbiale el nombre y los colores, y agrégalo a la lista `TEMAS` al inicio de `pagina.js`.
+
+## Revisión automática
+
+Cada vez que cambias algo, GitHub revisa `config.json` con `scripts/revisar-config.mjs`: que esté bien escrito, que el tema y los íconos existan, que los enlaces empiecen por `https://` y que las fotos estén en el repo. Si algo falla, sale una X roja en el cambio, te llega un correo y el mensaje dice qué arreglar. Lo más común es una coma de más o de menos.
 
 ## Visitas y clics
 
@@ -17,4 +60,9 @@ La página cuenta visitas y en qué botón tocan con [GoatCounter](https://www.g
 
 ## Volver a una versión anterior
 
-La primera versión (antes de animaciones, QR y contador) está guardada en la rama `respaldo-v1`. Para volver a ella, pídeselo a Claude o en GitHub: abre la rama `respaldo-v1`, *Compare & pull request* hacia `main` y haz merge.
+- `respaldo-v2`: la página antes de `config.json` y los temas, con todo escrito en `index.html`.
+- `respaldo-v1`: la primera versión, antes de animaciones, QR y contador.
+
+Para volver a una, pídeselo a Claude o en GitHub: abre la rama, *Compare & pull request* hacia `main` y haz merge.
+
+La idea de un solo archivo de configuración con temas intercambiables viene de [linkyee](https://github.com/ZhgChgLi/linkyee) (MIT); esta página no usa su código.
