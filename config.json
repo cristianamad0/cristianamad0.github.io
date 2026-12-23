@@ -1,0 +1,73 @@
+{
+  "tema": "oscuro",
+  "cambiarTema": true,
+  "perfil": {
+    "nombre": "@cristianamad0",
+    "bio": "A parchar con Shrek y el combo.",
+    "foto": "avatar.png",
+    "textoFoto": "Foto de perfil de cristianamad0: una chucha con guantes de boxeo",
+    "golpe": "¡PUM!"
+  },
+  "bloques": [
+    {
+      "tipo": "librerias",
+      "etiqueta": "Open source",
+      "titulo": "Mis librerías en GitHub",
+      "subtitulo": "Herramientas para devs en Colombia",
+      "usuario": "cristianamad0",
+      "repos": [
+        { "nombre": "colombia-mcp", "nota": "Servidor MCP con festivos, NIT, liquidaciones y más" },
+        { "nombre": "festivos-colombia", "nota": "Festivos y días hábiles" },
+        { "nombre": "nit-colombia", "nota": "Dígito de verificación del NIT" },
+        { "nombre": "prestaciones-colombia", "nota": "Cesantías, prima, vacaciones y liquidación" },
+        { "nombre": "recargos-colombia", "nota": "Recargos nocturnos, dominicales y horas extra" },
+        { "nombre": "cufe-colombia", "nota": "CUFE y CUDE de la factura electrónica" },
+        { "nombre": "valor-en-letras", "nota": "Montos en pesos escritos en letras" },
+        { "nombre": "divipola-colombia", "nota": "Departamentos y municipios con códigos DANE" },
+        { "nombre": "wompi-java", "nota": "Pagos con Wompi en Java" },
+        { "nombre": "timeslots", "nota": "Reservas por bloques de tiempo" },
+        { "nombre": "cabrestero", "nota": "Plugin de Claude Code en español" }
+      ]
+    },
+    {
+      "tipo": "instagram",
+      "titulo": "Instagram",
+      "usuario": "cristianamad0",
+      "url": "https://www.instagram.com/cristianamad0",
+      "fotos": ["ig-1.jpg", "ig-2.jpg", "ig-3.jpg", "ig-4.jpg", "ig-5.jpg"],
+      "boton": "Seguir en Instagram"
+    },
+    {
+      "tipo": "spotify",
+      "titulo": "En repeat",
+      "subtitulo": "Lo que estoy escuchando",
+      "canciones": [
+        { "id": "0JCG4FU6reipiFnJ0sGloH", "nombre": "Завод (Zavod), de ZAPRAVKA" },
+        { "id": "1HWbpfmzt1YplLceHgirCv", "nombre": "Virgen, de Adolescent's Orquesta" },
+        { "id": "3hs125LehJcsqxtgvzlU9e", "nombre": "La Funa, de Alcolirykoz" }
+      ],
+      "url": "https://open.spotify.com/user/n2bxbq7txkub15xv89tsetq7r",
+      "boton": "Mi perfil de Spotify"
+    },
+    {
+      "tipo": "enlace",
+      "titulo": "TikTok",
+      "usuario": "cristianamad0",
+      "icono": "tiktok",
+      "url": "https://www.tiktok.com/@cristianamad0"
+    },
+    {
+      "tipo": "enlace",
+      "titulo": "Pinterest",
+      "icono": "pinterest",
+      "url": "https://www.pinterest.com/CristianAmad0/"
+    },
+    {
+      "tipo": "enlace",
+      "titulo": "Facebook",
+      "icono": "facebook",
+      "url": "https://www.facebook.com/cristianfarid.amadopena.7"
+    }
+  ],
+  "pie": "© 2026 cristianamad0"
+}

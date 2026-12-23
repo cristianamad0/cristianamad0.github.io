@@ -1,0 +1,118 @@
+/* Estructura de la página. Los colores, letras y bordes salen de las variables de cada tema (temas.css). */
+*{box-sizing:border-box;margin:0}
+html{background:var(--fondo);transition:background-color .25s}
+body{min-height:100vh;color:var(--texto);font-family:var(--letra);display:flex;justify-content:center;padding:max(20px,env(safe-area-inset-top)) 16px 48px}
+.icon{width:1em;height:1em;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none !important}
+
+/* Fondo de cada tema (en el tema oscuro es la foto de perfil desenfocada) */
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--fondo)}
+.bg::before,.bg::after{content:"";position:absolute;inset:0}
+
+main{width:100%;max-width:580px;text-align:center}
+main:not(.listo){visibility:hidden}
+.top{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px}
+.top-der{display:flex;gap:10px}
+.icon-btn{width:52px;height:52px;border-radius:var(--radio-boton,16px);border:var(--borde-boton,1px solid rgba(255,255,255,.12));background:var(--boton);color:var(--boton-texto);font-size:24px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .15s,transform .1s;box-shadow:var(--sombra-boton,none)}
+.icon-btn:hover{background:var(--boton-hover)}
+.icon-btn:active{transform:scale(.94)}
+
+/* Foto: al tocarla, la chucha lanza un golpe */
+.avatar-btn{position:relative;display:block;margin:0 auto;padding:0;border:0;background:none;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.avatar{width:112px;height:112px;border-radius:var(--radio-foto,50%);object-fit:cover;background:#fff;display:block;border:var(--borde-foto,0);box-shadow:var(--sombra-foto,none)}
+.pow{position:absolute;left:82%;top:-8px;font-weight:900;font-size:22px;color:#ff4d4d;text-shadow:0 2px 0 #000,0 0 12px rgba(0,0,0,.6);pointer-events:none;opacity:0;white-space:nowrap}
+.avatar-btn.punch .avatar{animation:punch .55s cubic-bezier(.3,1.6,.5,1)}
+.avatar-btn.punch .pow{animation:pow .75s ease-out}
+@keyframes punch{0%{transform:none}20%{transform:translateX(-6px) rotate(-8deg) scale(.95)}45%{transform:translateX(10px) rotate(7deg) scale(1.08)}70%{transform:translateX(-3px) rotate(-2deg)}100%{transform:none}}
+@keyframes pow{0%{opacity:0;transform:scale(.4) rotate(-12deg)}30%{opacity:1;transform:scale(1.15) rotate(-8deg)}100%{opacity:0;transform:translateY(-20px) rotate(-8deg)}}
+
+h1{font-family:var(--letra-titulo,inherit);font-size:28px;margin:18px 0 6px;letter-spacing:-.01em}
+.bio{font-size:17px;color:var(--bio);margin-bottom:32px}
+
+/* Botones y tarjetas */
+.links{display:flex;flex-direction:column;gap:14px}
+.item{position:relative;background:var(--tarjeta);border:var(--borde-tarjeta,0);border-radius:var(--radio);box-shadow:var(--sombra-tarjeta,none);backdrop-filter:var(--filtro-tarjeta,none);-webkit-backdrop-filter:var(--filtro-tarjeta,none);transition:transform .15s,box-shadow .15s}
+.item:hover{transform:var(--hover-tarjeta,translateY(-2px));box-shadow:var(--sombra-hover,var(--sombra-tarjeta,none))}
+.item:active{transform:scale(.98)}
+.item > a{position:relative;display:flex;align-items:center;justify-content:center;min-height:68px;padding:12px 56px;color:var(--texto);text-decoration:none;border-radius:var(--radio);outline-offset:3px}
+.item > a > .icon{position:absolute;left:20px;top:50%;transform:translateY(-50%);font-size:30px;color:var(--icono,currentColor)}
+.label{display:flex;flex-direction:column;align-items:center;gap:2px}
+.label strong{font-family:var(--letra-titulo,inherit);font-size:18px;font-weight:var(--peso-titulo,650)}
+.label small{font-size:14px;color:var(--suave);display:inline-flex;align-items:center;gap:5px}
+.label small .icon{font-size:15px}
+.more{position:absolute;right:8px;top:34px;transform:translateY(-50%);width:40px;height:40px;border:0;border-radius:12px;background:transparent;color:var(--suave);font-size:22px;cursor:pointer;display:grid;place-items:center}
+.more:hover{background:var(--hover);color:var(--texto)}
+
+/* Tarjeta destacada */
+.featured{background:var(--destacado,var(--tarjeta));border:var(--borde-destacado,var(--borde-tarjeta,0))}
+.featured .tag{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acento)}
+
+/* Lista de librerías con estrellas de GitHub */
+.toggle{display:inline-flex;align-items:center;gap:6px;margin:0 auto 14px;padding:8px 16px;border:0;border-radius:999px;background:var(--pildora);color:var(--texto);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.toggle:hover{background:var(--pildora-hover)}
+.toggle .icon{transition:transform .2s}
+.toggle[aria-expanded="true"] .icon{transform:rotate(180deg)}
+.repos{list-style:none;padding:0 12px 12px;display:grid;gap:8px;text-align:left}
+.repos a{display:block;padding:12px 14px;border-radius:calc(var(--radio) - 6px);background:var(--repo);color:var(--texto);text-decoration:none;border:var(--borde-repo,0)}
+.repos a:hover{background:var(--repo-hover)}
+.repos strong{display:block;font-size:15px;font-family:var(--letra-titulo,inherit)}
+.repos small{display:block;font-size:13px;color:var(--suave);margin-top:2px}
+.repos .meta{display:flex;gap:10px;margin-top:6px;font-size:12px;color:var(--suave)}
+.repos .meta span{display:inline-flex;align-items:center;gap:4px}
+.repos .meta .icon{font-size:13px}
+.repos .lang::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--lang,#888)}
+
+/* Tarjeta de Instagram con fotos */
+.card > a{flex-direction:column;padding:18px 18px 20px;gap:14px}
+.card .more{top:auto;bottom:22px;transform:none}
+.grid{width:100%;display:grid;grid-template-columns:1.5fr 1fr 1fr;grid-template-rows:1fr 1fr;gap:3px;aspect-ratio:7/4;border-radius:calc(var(--radio) - 6px);overflow:hidden;background:var(--hover)}
+.grid img{width:100%;height:100%;object-fit:cover;display:block}
+.grid img:first-child{grid-row:span 2}
+.follow{display:inline-block;margin-top:10px;padding:10px 22px;border-radius:999px;background:var(--pildora);color:var(--texto);font-weight:600;font-size:16px;text-decoration:none}
+
+/* Tarjeta de Spotify con canciones */
+.card-body{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px 18px 20px}
+.music iframe{width:100%;height:80px;border:0;border-radius:12px;display:block;background:#121212}
+.music .follow{margin-top:4px}
+.music .follow:hover{background:var(--pildora-hover)}
+.music .more{top:34px}
+
+/* Cuenta regresiva */
+.cuenta .numero{font-family:var(--letra-titulo,inherit);font-size:40px;font-weight:800;line-height:1;color:var(--acento)}
+
+/* Título de sección */
+.seccion{margin:10px 0 -2px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+
+footer{margin-top:40px;font-size:12px;color:var(--pie)}
+.aviso{padding:18px;border-radius:var(--radio);background:var(--tarjeta);color:var(--texto);line-height:1.5}
+.aviso a{color:var(--acento)}
+
+/* Entrada: la foto aparece y los botones suben uno por uno */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes appear{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+.listo .avatar-btn{animation:appear .5s cubic-bezier(.2,.9,.3,1.2) backwards}
+.listo h1{animation:rise .45s ease .08s backwards}
+.listo .bio{animation:rise .45s ease .14s backwards}
+.listo .item,.listo .seccion{animation:rise .45s ease backwards;animation-delay:calc(.2s + var(--i,0) * .06s)}
+
+/* Ventanas: QR y temas */
+dialog{margin:auto;border:0;border-radius:24px;padding:24px;background:#fff;color:#111;max-width:340px;width:calc(100% - 40px);text-align:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(6px)}
+dialog img{width:100%;height:auto;display:block;border-radius:12px}
+dialog h2{font-size:20px;margin-bottom:4px}
+dialog p{color:#555;font-size:14px;margin-bottom:16px}
+.dialog-actions{display:flex;gap:10px;margin-top:16px}
+.dialog-actions a,.dialog-actions button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px;border-radius:999px;border:0;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.dialog-actions a{background:#111;color:#fff}
+.dialog-actions button{background:#eee;color:#111}
+.temas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.temas button{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px 8px 10px;border-radius:16px;border:2px solid #e5e5e5;background:#fff;font:inherit;font-size:14px;font-weight:600;color:#111;cursor:pointer}
+.temas button[aria-pressed="true"]{border-color:#111}
+.muestra{height:54px;border-radius:10px;display:flex;flex-direction:column;justify-content:center;gap:5px;padding:0 10px}
+.muestra i{display:block;height:10px;border-radius:5px}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);background:#fff;color:#111;padding:10px 18px;border-radius:999px;font-weight:600;opacity:0;transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Si el celular tiene "Reducir movimiento", nada se mueve */
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none !important;transition:none !important}}
