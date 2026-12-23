@@ -178,7 +178,7 @@ const BLOQUES = {
     const url = urlSegura(b.url);
     const canciones = (b.canciones || []).filter(c => /^[A-Za-z0-9]{22}$/.test(c.id || '')).map(c => {
       const [titulo, artista] = (c.nombre || '').split(', de ');
-      return { id: c.id, titulo: c.titulo || titulo || tx('cancion'), artista: c.artista || artista || '' };
+      return { id: c.id, titulo: c.titulo || titulo || tx('cancion'), artista: c.artista || artista || '', color: /^#[0-9a-f]{6}$/i.test(c.color || '') ? c.color : null };
     });
     if (!canciones.length) return null;
     const reproductor = el('iframe', {
@@ -187,7 +187,7 @@ const BLOQUES = {
       allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',
     });
     const filas = canciones.map((c, i) => el('li', {},
-      el('button', { type: 'button', class: 'cancion', 'aria-pressed': String(i === 0), 'aria-label': tx('escuchar')(c.titulo, c.artista), 'data-goatcounter-click': 'cancion-' + slug(c.titulo) },
+      el('button', { type: 'button', class: 'cancion', style: c.color ? `--cancion-clara:${tono(c.color, 0.62)};--cancion-oscura:${tono(c.color, 0.36)}` : null, 'aria-pressed': String(i === 0), 'aria-label': tx('escuchar')(c.titulo, c.artista), 'data-goatcounter-click': 'cancion-' + slug(c.titulo) },
         el('span', { class: 'num', 'aria-hidden': 'true' }, el('b', { text: String(i + 1) }), el('i', { class: 'eq' }, el('span'), el('span'), el('span'))),
         el('span', { class: 'datos' }, el('strong', { text: c.titulo }), c.artista && el('small', { text: c.artista })),
         el('span', { class: 'avance', 'aria-hidden': 'true' }))));
@@ -255,6 +255,18 @@ const BLOQUES = {
 };
 
 // --- Reproductor de Spotify (https://developer.spotify.com/documentation/embeds/references/iframe-api) ---
+
+// El mismo color con otra luminosidad (de 0 a 1), para que las barritas se vean sobre fondos oscuros
+// y claros sin perder el tono de la tarjeta de Spotify.
+function tono(hex, luz) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+  let h = 0;
+  if (d) h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  const l = (max + min) / 2;
+  const s = d ? d / (1 - Math.abs(2 * l - 1)) : 0;
+  return `hsl(${Math.round(h * 60 + 360) % 360} ${Math.round(Math.min(Math.max(s, 0.45), 0.75) * 100)}% ${Math.round(luz * 100)}%)`;
+}
 
 function urlDelReproductor(id) {
   return `https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0`;

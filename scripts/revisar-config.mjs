@@ -44,6 +44,7 @@ if (!Array.isArray(config.bloques)) errores.push('"bloques" debe ser una lista [
     if (b.url && !urlValida(b.url)) errores.push(`${donde}: "url" debe empezar por https://`);
     (b.canciones || []).forEach((c, j) => {
       if (!/^[A-Za-z0-9]{22}$/.test(c?.id || '')) errores.push(`${donde}, canción ${j + 1}: "id" debe ser el código de 22 letras y números del enlace de la canción`);
+      if (c?.color && !/^#[0-9a-f]{6}$/i.test(c.color)) errores.push(`${donde}, canción ${j + 1}: "color" debe ser un color como "#295e00"`);
     });
   }
   if (b.tipo === 'instagram') (b.fotos || []).forEach(f => archivo(f, donde));
