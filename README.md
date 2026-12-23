@@ -41,6 +41,14 @@ Ejemplos para copiar:
 { "tipo": "seccion", "titulo": "Mis redes" }
 ```
 
+### Inglés
+
+La página sale en inglés a quien tenga el celular en otro idioma que no sea español, y cualquiera puede cambiarla con el botón EN/ES de arriba. Los botones y ventanas ya están traducidos. Para tus propios textos, agrega `"en"` con la traducción en el perfil, en cada bloque o en cada repo; lo que no tenga `"en"` sale igual en los dos idiomas:
+
+```json
+{ "tipo": "enlace", "titulo": "Mi blog", "url": "https://…", "icono": "web", "en": { "titulo": "My blog" } }
+```
+
 Las estrellas de GitHub solo salen cuando un repo tiene al menos una. El `id` de una canción de Spotify es el código que va después de `/track/` en su enlace.
 
 **Íconos disponibles:** `github`, `instagram`, `spotify`, `tiktok`, `pinterest`, `facebook`, `youtube`, `whatsapp`, `x`, `linkedin`, `discord`, `twitch`, `correo`, `enlace`, `codigo`, `musica`, `estrella`, `calendario`, `ubicacion`, `juego`, `web`. Son de [Tabler Icons](https://tabler.io/icons) (MIT) y están dentro de `index.html`.

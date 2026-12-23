@@ -15,6 +15,7 @@ main:not(.listo){visibility:hidden}
 .top-der{display:flex;gap:10px}
 .icon-btn{width:52px;height:52px;border-radius:var(--radio-boton,16px);border:var(--borde-boton,1px solid rgba(255,255,255,.12));background:var(--boton);color:var(--boton-texto);font-size:24px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:background .15s,transform .1s;box-shadow:var(--sombra-boton,none)}
 .icon-btn:hover{background:var(--boton-hover)}
+.icon-btn.idioma{font:700 15px/1 var(--letra);letter-spacing:.04em}
 .icon-btn:active{transform:scale(.94)}
 
 /* Foto: al tocarla, la chucha lanza un golpe */

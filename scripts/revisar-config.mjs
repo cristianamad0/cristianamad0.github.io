@@ -36,6 +36,7 @@ if (!Array.isArray(config.bloques)) errores.push('"bloques" debe ser una lista [
   if (!b || typeof b !== 'object') return errores.push(`${donde}: no es un bloque { ... }`);
   if (!tipos.includes(b.tipo)) return errores.push(`${donde}: "tipo" debe ser uno de: ${tipos.join(', ')}`);
   if (b.tipo !== 'seccion' && !b.titulo) errores.push(`${donde}: le falta "titulo"`);
+  if ('en' in b && (typeof b.en !== 'object' || Array.isArray(b.en))) errores.push(`${donde}: "en" debe ser un grupo { ... } con los textos en inglés`);
   if (b.icono && !iconos.includes(b.icono)) errores.push(`${donde}: el ícono "${b.icono}" no existe. Disponibles: ${iconos.join(', ')}`);
   if (['enlace', 'destacado', 'instagram'].includes(b.tipo) && !urlValida(b.url)) errores.push(`${donde}: "url" debe empezar por https://`);
   if (b.tipo === 'spotify') {

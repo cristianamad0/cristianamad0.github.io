@@ -3,13 +3,13 @@
 // Temas disponibles. El nombre de la izquierda es el que va en "tema" en config.json.
 // "barra" es el color de la barra del navegador en el celular; "muestra", los colores del botón en el selector.
 const TEMAS = {
-  oscuro:   { nombre: 'Oscuro',   barra: '#141414', muestra: ['#141414', '#000000', '#ff6b6b'] },
-  vidrio:   { nombre: 'Vidrio',   barra: '#e9eefc', muestra: ['#dfe7ff', '#ffffff', '#6d28d9'] },
-  claro:    { nombre: 'Claro',    barra: '#f5f5f3', muestra: ['#f5f5f3', '#ffffff', '#e11d48'] },
-  neo:      { nombre: 'Neo',      barra: '#fff5d6', muestra: ['#fff5d6', '#ff90e8', '#000000'] },
-  terminal: { nombre: 'Terminal', barra: '#0c0f0a', muestra: ['#0c0f0a', '#11150f', '#7dff42'] },
-  papel:    { nombre: 'Papel',    barra: '#fef6ee', muestra: ['#fef6ee', '#fffaf2', '#e07856'] },
-  pantano:  { nombre: 'Pantano',  barra: '#141c0b', muestra: ['#1f2d0f', '#3b5a12', '#c6e548'] },
+  oscuro:   { nombre: 'Oscuro', en: 'Dark',   barra: '#141414', muestra: ['#141414', '#000000', '#ff6b6b'] },
+  vidrio:   { nombre: 'Vidrio', en: 'Glass',   barra: '#e9eefc', muestra: ['#dfe7ff', '#ffffff', '#6d28d9'] },
+  claro:    { nombre: 'Claro', en: 'Light',    barra: '#f5f5f3', muestra: ['#f5f5f3', '#ffffff', '#e11d48'] },
+  neo:      { nombre: 'Neo', en: 'Neo',      barra: '#fff5d6', muestra: ['#fff5d6', '#ff90e8', '#000000'] },
+  terminal: { nombre: 'Terminal', en: 'Terminal', barra: '#0c0f0a', muestra: ['#0c0f0a', '#11150f', '#7dff42'] },
+  papel:    { nombre: 'Papel', en: 'Paper',    barra: '#fef6ee', muestra: ['#fef6ee', '#fffaf2', '#e07856'] },
+  pantano:  { nombre: 'Pantano', en: 'Swamp',  barra: '#141c0b', muestra: ['#1f2d0f', '#3b5a12', '#c6e548'] },
 };
 
 // Colores de los lenguajes en la lista de librerías (los mismos que usa GitHub).
@@ -18,6 +18,46 @@ const LENGUAJES = { Java: '#b07219', TypeScript: '#3178c6', JavaScript: '#f1e05a
 // Versión con la que index.html pidió este archivo; config.json se pide con la misma para que no se mezclen.
 const VERSION = new URL(document.currentScript.src).searchParams.get('v') || '0';
 const raiz = document.documentElement;
+
+// Textos de la página en español e inglés. Los textos propios (bio, títulos, notas) van en config.json,
+// dentro de "en" en cada parte que se quiera traducir.
+const TEXTOS = {
+  es: {
+    verLibrerias: n => `Ver las ${n} librerías`, ocultarLista: 'Ocultar la lista', compartir: x => `Compartir ${x}`,
+    escuchar: (x, a) => `Escuchar ${x}${a ? ', de ' + a : ''}`, enSpotify: x => `${x} en Spotify`, cancion: 'Canción',
+    estrellas: n => `${n} estrellas`, copiado: 'Enlace copiado',
+    falta: n => n === 1 ? 'Falta 1 día' : `Faltan ${n} días`, hoy: '¡Es hoy!', hace: n => n === 1 ? 'Fue ayer' : `Hace ${n} días`,
+    error: 'No se pudo cargar la página. Mientras tanto, mis proyectos están en ',
+    qr: 'Mostrar el código QR de esta página', temas: 'Cambiar el tema de la página', compartirPagina: 'Compartir esta página',
+    idioma: 'See this page in English', avatar: 'Tocar a la chucha', redes: 'Mis redes',
+    qrTitulo: 'Escanea y parcha', qrTexto: 'Muéstrale este código a quien quiera estas redes.', qrAlt: 'Código QR de cristianamad0.github.io',
+    descargar: 'Descargar', cerrar: 'Cerrar', temasTitulo: 'Escoge un tema', temasTexto: 'Se queda guardado en este celular o computador.', listo: 'Listo',
+  },
+  en: {
+    verLibrerias: n => `See all ${n} libraries`, ocultarLista: 'Hide the list', compartir: x => `Share ${x}`,
+    escuchar: (x, a) => `Play ${x}${a ? ' by ' + a : ''}`, enSpotify: x => `${x} on Spotify`, cancion: 'Song',
+    estrellas: n => `${n} stars`, copiado: 'Link copied',
+    falta: n => n === 1 ? '1 day to go' : `${n} days to go`, hoy: "It's today!", hace: n => n === 1 ? 'Yesterday' : `${n} days ago`,
+    error: "The page couldn't load. Meanwhile, my projects are at ",
+    qr: "Show this page's QR code", temas: "Change the page's theme", compartirPagina: 'Share this page',
+    idioma: 'Ver la página en español', avatar: 'Poke the opossum', redes: 'My links',
+    qrTitulo: 'Scan me', qrTexto: 'Show this code to anyone who wants these links.', qrAlt: 'QR code for cristianamad0.github.io',
+    descargar: 'Download', cerrar: 'Close', temasTitulo: 'Pick a theme', temasTexto: "It's saved on this phone or computer.", listo: 'Done',
+  },
+};
+
+// Idioma: el que el visitante escogió antes, o el de su celular (español si está en español, si no inglés).
+function idiomaInicial() {
+  try { const g = localStorage.getItem('idioma'); if (g === 'es' || g === 'en') return g; } catch {}
+  return /^es\b/i.test(navigator.language || 'es') ? 'es' : 'en';
+}
+let idioma = idiomaInicial();
+const tx = clave => TEXTOS[idioma][clave];
+
+// Mezcla los textos en inglés de config.json ("en") cuando la página está en inglés.
+function local(obj) {
+  return idioma === 'en' && obj && obj.en ? { ...obj, ...obj.en } : obj;
+}
 const main = document.querySelector('main');
 const lista = document.querySelector('.links');
 let temaDelDueño = 'oscuro';
@@ -61,7 +101,7 @@ function slug(texto) {
 }
 
 function botonCompartir(url, titulo) {
-  return el('button', { class: 'more', type: 'button', 'data-share': url, 'data-title': titulo, 'aria-label': 'Compartir ' + titulo }, icono('puntos'));
+  return el('button', { class: 'more', type: 'button', 'data-share': url, 'data-title': titulo, 'aria-label': tx('compartir')(titulo) }, icono('puntos'));
 }
 
 // Título del botón, con la etiqueta de arriba y el texto pequeño de abajo (subtítulo o usuario).
@@ -93,7 +133,7 @@ const BLOQUES = {
   librerias(b) {
     const usuario = b.usuario;
     const perfil = 'https://github.com/' + encodeURIComponent(usuario);
-    const repos = (b.repos || []).filter(r => r && r.nombre);
+    const repos = (b.repos || []).filter(r => r && r.nombre).map(local);
     const idLista = 'repos-' + slug(usuario);
     const ul = el('ul', { class: 'repos', id: idLista, hidden: true },
       repos.map(r => el('li', {},
@@ -102,12 +142,12 @@ const BLOQUES = {
           r.nota && el('small', { text: r.nota }),
           el('span', { class: 'meta' })))));
     const boton = el('button', { class: 'toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': idLista },
-      `Ver las ${repos.length} librerías`, icono('flecha'));
+      tx('verLibrerias')(repos.length), icono('flecha'));
     boton.addEventListener('click', () => {
       const abrir = ul.hidden;
       ul.hidden = !abrir;
       boton.setAttribute('aria-expanded', String(abrir));
-      boton.firstChild.textContent = abrir ? 'Ocultar la lista' : `Ver las ${repos.length} librerías`;
+      boton.firstChild.textContent = abrir ? tx('ocultarLista') : tx('verLibrerias')(repos.length);
     });
     if (b.estrellas !== false) cargarDatosDeGitHub(usuario, ul);
     return el('div', { class: 'item featured' },
@@ -136,16 +176,16 @@ const BLOQUES = {
     const url = urlSegura(b.url);
     const canciones = (b.canciones || []).filter(c => /^[A-Za-z0-9]{22}$/.test(c.id || '')).map(c => {
       const [titulo, artista] = (c.nombre || '').split(', de ');
-      return { id: c.id, titulo: c.titulo || titulo || 'Canción', artista: c.artista || artista || '' };
+      return { id: c.id, titulo: c.titulo || titulo || tx('cancion'), artista: c.artista || artista || '' };
     });
     if (!canciones.length) return null;
     const reproductor = el('iframe', {
-      title: `${canciones[0].titulo} en Spotify`,
+      title: tx('enSpotify')(canciones[0].titulo),
       src: urlDelReproductor(canciones[0].id), height: '80', loading: 'lazy',
       allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',
     });
     const filas = canciones.map((c, i) => el('li', {},
-      el('button', { type: 'button', class: 'cancion', 'aria-pressed': String(i === 0), 'aria-label': `Escuchar ${c.titulo}${c.artista ? ', de ' + c.artista : ''}`, 'data-goatcounter-click': 'cancion-' + slug(c.titulo) },
+      el('button', { type: 'button', class: 'cancion', 'aria-pressed': String(i === 0), 'aria-label': tx('escuchar')(c.titulo, c.artista), 'data-goatcounter-click': 'cancion-' + slug(c.titulo) },
         el('span', { class: 'num', 'aria-hidden': 'true' }, el('b', { text: String(i + 1) }), el('i', { class: 'eq' }, el('span'), el('span'), el('span'))),
         el('span', { class: 'datos' }, el('strong', { text: c.titulo }), c.artista && el('small', { text: c.artista })),
         el('span', { class: 'avance', 'aria-hidden': 'true' }))));
@@ -173,7 +213,7 @@ const BLOQUES = {
     if (!fecha || isNaN(fecha)) return null;
     const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
     const dias = Math.round((fecha - hoy) / 86400000);
-    const texto = dias > 0 ? (dias === 1 ? 'Falta 1 día' : `Faltan ${dias} días`) : dias === 0 ? '¡Es hoy!' : (dias === -1 ? 'Fue ayer' : `Hace ${-dias} días`);
+    const texto = dias > 0 ? tx('falta')(dias) : dias === 0 ? tx('hoy') : tx('hace')(-dias);
     const contenido = [el('span', { class: 'numero', text: dias === 0 ? '🎉' : String(Math.abs(dias)) }),
       el('span', { class: 'label' }, el('strong', { text: b.titulo }), el('small', { text: texto }))];
     const url = urlSegura(b.url);
@@ -213,12 +253,13 @@ function conectarReproductor(reproductor, lista, canciones) {
       control.play();
     } else {
       reproductor.src = urlDelReproductor(canciones[i].id);
-      reproductor.title = `${canciones[i].titulo} en Spotify`;
+      reproductor.title = tx('enSpotify')(canciones[i].titulo);
     }
   }));
 
   // La herramienta de Spotify toma el reproductor y avisa cuando suena, se pausa o avanza.
-  window.onSpotifyIframeApiReady = api => {
+  conHerramientaDeSpotify(api => {
+    if (!reproductor.isConnected) return;
     api.createController(reproductor, { uri: 'spotify:track:' + canciones[actual].id, width: '100%', height: 80 }, c => {
       control = c;
       c.addListener('playback_update', e => {
@@ -227,8 +268,23 @@ function conectarReproductor(reproductor, lista, canciones) {
         if (duration) botones[actual].style.setProperty('--avance', (100 * position / duration).toFixed(1) + '%');
       });
     });
-  };
-  document.body.append(el('script', { src: 'https://open.spotify.com/embed/iframe-api/v1', async: true }));
+  });
+}
+
+// La herramienta de Spotify se carga una sola vez; si la página se vuelve a armar, se reutiliza.
+let herramientaDeSpotify = null;
+const esperandoSpotify = [];
+window.onSpotifyIframeApiReady = api => {
+  herramientaDeSpotify = api;
+  esperandoSpotify.splice(0).forEach(f => f(api));
+};
+function conHerramientaDeSpotify(f) {
+  // Espera a que el bloque ya esté en la página antes de entregarle el reproductor a Spotify.
+  if (herramientaDeSpotify) return queueMicrotask(() => f(herramientaDeSpotify));
+  esperandoSpotify.push(f);
+  if (!document.getElementById('spotify-api')) {
+    document.body.append(el('script', { id: 'spotify-api', src: 'https://open.spotify.com/embed/iframe-api/v1', async: true }));
+  }
 }
 
 // --- Estrellas y lenguajes desde GitHub (una sola consulta, guardada una hora) ---
@@ -255,7 +311,7 @@ async function cargarDatosDeGitHub(usuario, ul) {
     const [estrellas, lenguaje] = info;
     const meta = a.querySelector('.meta');
     if (lenguaje) meta.append(el('span', { class: 'lang', style: `--lang:${LENGUAJES[lenguaje] || '#888'}`, text: lenguaje }));
-    if (estrellas > 0) meta.append(el('span', { 'aria-label': `${estrellas} estrellas` }, icono('estrella'), String(estrellas)));
+    if (estrellas > 0) meta.append(el('span', { 'aria-label': tx('estrellas')(estrellas) }, icono('estrella'), String(estrellas)));
   });
 }
 
@@ -281,7 +337,7 @@ function prepararSelectorDeTemas() {
       el('span', { class: 'muestra', style: `background:${fondo}` },
         el('i', { style: `background:${tarjeta};width:80%;outline:1px solid rgba(0,0,0,.08)` }),
         el('i', { style: `background:${acento};width:50%` })),
-      t.nombre);
+      el('span', { class: 'nombre-tema' }));
     b.addEventListener('click', () => {
       aplicarTema(clave);
       try { clave === temaDelDueño ? localStorage.removeItem('tema') : localStorage.setItem('tema', clave); } catch {}
@@ -296,25 +352,50 @@ function prepararSelectorDeTemas() {
 
 // --- Armar la página ---
 
+let configuracion = null;
+
 function armar(config) {
+  configuracion = config;
   temaDelDueño = TEMAS[config.tema] ? config.tema : 'oscuro';
   if (config.cambiarTema !== false) prepararSelectorDeTemas();
   aplicarTema((config.cambiarTema !== false && TEMAS[temaGuardado()]) ? temaGuardado() : temaDelDueño);
-
   const p = config.perfil || {};
   if (p.foto) {
     document.querySelector('.avatar').src = p.foto;
     raiz.style.setProperty('--foto', `url("${encodeURI(p.foto)}")`);
   }
+  const botonIdioma = document.getElementById('cambiar-idioma');
+  botonIdioma.addEventListener('click', () => {
+    idioma = idioma === 'es' ? 'en' : 'es';
+    try { localStorage.setItem('idioma', idioma); } catch {}
+    pintar(configuracion);
+    window.goatcounter?.bind_events?.();
+  });
+  pintar(config);
+}
+
+// Pone los textos y los bloques en el idioma actual. Se vuelve a llamar al cambiar de idioma.
+function pintar(config) {
+  raiz.lang = idioma;
+  document.querySelectorAll('[data-t]').forEach(n => { n.textContent = tx(n.dataset.t); });
+  document.querySelectorAll('[data-t-aria]').forEach(n => n.setAttribute('aria-label', tx(n.dataset.tAria)));
+  document.querySelectorAll('[data-t-alt]').forEach(n => n.setAttribute('alt', tx(n.dataset.tAlt)));
+  document.querySelector('#cambiar-idioma span').textContent = idioma === 'es' ? 'EN' : 'ES';
+  document.querySelectorAll('.temas button').forEach(b => { b.querySelector('.nombre-tema').textContent = TEMAS[b.dataset.tema][idioma === 'en' ? 'en' : 'nombre']; });
+
+  const p = local(config.perfil || {});
   if (p.textoFoto) document.querySelector('.avatar').alt = p.textoFoto;
   if (p.nombre) document.querySelector('h1').textContent = p.nombre;
   if (p.bio) document.querySelector('.bio').textContent = p.bio;
   if (p.golpe) document.querySelector('.pow').textContent = p.golpe;
-  if (config.pie) document.querySelector('footer').textContent = config.pie;
+  const pie = local(config).pie;
+  if (pie) document.querySelector('footer').textContent = pie;
 
+  lista.querySelectorAll(':scope > :not(noscript)').forEach(n => n.remove());
   let i = 0;
-  for (const b of config.bloques || []) {
-    if (!b || b.oculto) continue;
+  for (const original of config.bloques || []) {
+    if (!original || original.oculto) continue;
+    const b = local(original);
     const crear = BLOQUES[b.tipo];
     if (!crear) { console.warn('Tipo de bloque desconocido en config.json:', b.tipo); continue; }
     const nodo = crear(b);
@@ -327,7 +408,7 @@ function armar(config) {
 function avisarError(error) {
   console.error(error);
   lista.append(el('p', { class: 'aviso' },
-    'No se pudo cargar la página. Mientras tanto, mis proyectos están en ',
+    tx('error'),
     el('a', { href: 'https://github.com/cristianamad0', text: 'github.com/cristianamad0' }), '.'));
 }
 
@@ -366,7 +447,7 @@ document.addEventListener('click', async e => {
   if (navigator.share) {
     try { await navigator.share({ title, url }); return; } catch (err) { if (err.name === 'AbortError') return; }
   }
-  try { await navigator.clipboard.writeText(url); notify('Enlace copiado'); }
+  try { await navigator.clipboard.writeText(url); notify(tx('copiado')); }
   catch { notify(url); }
 });
 
