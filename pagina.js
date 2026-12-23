@@ -78,7 +78,7 @@ const BLOQUES = {
     const url = urlSegura(b.url);
     if (!url) return null;
     return el('div', { class: 'item' },
-      el('a', { href: url, rel: b.mio === false ? null : 'me', 'data-goatcounter-click': b.id || slug(b.titulo) }, icono(b.icono), etiqueta(b, b.usuario && !b.subtitulo ? b.icono : null)),
+      el('a', { href: url, rel: b.mio === false ? null : 'me', 'data-goatcounter-click': b.id || slug(b.titulo) }, icono(b.icono), etiqueta(b)),
       b.compartir === false ? null : botonCompartir(url, b.titulo));
   },
 
