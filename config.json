@@ -8,7 +8,19 @@
     "textoFoto": "Foto de perfil de cristianamad0: una chucha con guantes de boxeo",
     "golpe": "¡PUM!"
   },
+  "contacto": {
+    "nombre": "Cristian",
+    "apellido": "Amado",
+    "apodo": "cristianamad0",
+    "nota": "Mis redes y proyectos: cristianamad0.github.io"
+  },
   "bloques": [
+    {
+      "tipo": "contacto",
+      "titulo": "Guardar contacto",
+      "subtitulo": "Mis redes, directo a tus contactos",
+      "archivo": "contacto.vcf"
+    },
     {
       "tipo": "librerias",
       "etiqueta": "Open source",

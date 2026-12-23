@@ -31,6 +31,7 @@ Todo lo que se ve en la página sale de **`config.json`**: el tema, el nombre, l
 | `spotify` | Canciones para escuchar ahí mismo | `titulo`, `subtitulo`, `canciones` (cada una con `id` y `nombre`), `url`, `boton` |
 | `cuenta` | Cuenta regresiva a una fecha | `titulo`, `fecha` (AAAA-MM-DD), y opcional `url` |
 | `seccion` | Un título pequeño para separar grupos | `titulo` |
+| `contacto` | Botón que guarda tu contacto en el celular de quien lo toca | `titulo`, `subtitulo` |
 
 Ejemplos para copiar:
 
@@ -48,6 +49,7 @@ Las estrellas de GitHub solo salen cuando un repo tiene al menos una. El `id` de
 
 - **La vista previa al compartir el enlace** (WhatsApp, Instagram, Facebook): las apps no leen `config.json`, así que si cambias el nombre o la bio, cámbialos también en las etiquetas `og:title`, `og:description` y `description` al inicio de `index.html`.
 - **Las fotos:** reemplaza `avatar.png` (400×400), `ig-1.jpg` (la grande, 600×800) e `ig-2.jpg` a `ig-5.jpg` (400×400). Súbelas sin la ubicación del celular. `preview.png` (1200×630) es la imagen de la vista previa y `qr.png` es el código QR.
+- **La tarjeta de contacto:** el botón `contacto` abre `contacto.vcf`, con tu nombre, tu foto y tus redes. Se arma con lo que está en `"contacto"` y en los bloques de `config.json` corriendo `node scripts/generar-contacto.mjs`. Si cambias tus redes, vuelve a correrlo o pídeselo a Claude; la revisión automática te avisa si quedó desactualizada.
 - **Los temas:** están en `temas.css`. Para crear uno, copia un bloque, cámbiale el nombre y los colores, y agrégalo a la lista `TEMAS` al inicio de `pagina.js`.
 - **La versión de los archivos:** `index.html` pide `temas.css`, `estilos.css` y `pagina.js` con `?v=` y un número. Si cambias alguno de esos tres archivos, sube ese número en las tres líneas; así los celulares traen todo nuevo de una vez. Cambiar solo `config.json` no necesita nada de esto: se actualiza solo en unos 10 minutos.
 
