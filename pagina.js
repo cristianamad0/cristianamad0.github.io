@@ -160,6 +160,14 @@ const BLOQUES = {
       url ? botonCompartir(url, b.titulo) : null);
   },
 
+  // Botón que abre contacto.vcf: el celular ofrece guardar a la persona en los contactos.
+  contacto(b) {
+    const archivo = b.archivo || 'contacto.vcf';
+    return el('div', { class: 'item' },
+      el('a', { href: archivo, type: 'text/vcard', 'data-goatcounter-click': b.id || 'guardar-contacto' },
+        icono(b.icono || 'contacto'), etiqueta(b)));
+  },
+
   cuenta(b) {
     const fecha = /^\d{4}-\d{2}-\d{2}$/.test(b.fecha || '') ? new Date(b.fecha + 'T00:00:00') : null;
     if (!fecha || isNaN(fecha)) return null;
