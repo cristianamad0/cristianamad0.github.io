@@ -1,4 +1,5 @@
 {
+  "idioma": "en",
   "tema": "oscuro",
   "cambiarTema": true,
   "perfil": {
@@ -6,39 +7,47 @@
     "bio": "A parchar con Shrek y el combo.",
     "foto": "avatar.png",
     "textoFoto": "Foto de perfil de cristianamad0: una chucha con guantes de boxeo",
-    "golpe": "¡PUM!"
+    "golpe": "¡PUM!",
+    "en": {
+      "bio": "Hanging out with Shrek and the crew.",
+      "textoFoto": "Profile picture of cristianamad0: an opossum wearing boxing gloves",
+      "golpe": "POW!"
+    }
   },
   "contacto": {
     "nombre": "Cristian",
     "apellido": "Amado",
     "apodo": "cristianamad0",
-    "nota": "Mis redes y proyectos: cristianamad0.github.io"
+    "nota": "Mis redes y proyectos: cristianamad0.github.io",
+    "en": { "nota": "My links and projects: cristianamad0.github.io" }
   },
   "bloques": [
     {
       "tipo": "contacto",
       "titulo": "Guardar contacto",
       "subtitulo": "Mis redes, directo a tus contactos",
-      "archivo": "contacto.vcf"
+      "archivo": "contacto.vcf",
+      "en": { "titulo": "Save contact", "subtitulo": "My links, straight to your contacts" }
     },
     {
       "tipo": "librerias",
       "etiqueta": "Open source",
       "titulo": "Mis librerías en GitHub",
       "subtitulo": "Herramientas para devs en Colombia",
+      "en": { "titulo": "My libraries on GitHub", "subtitulo": "Tools for developers in Colombia" },
       "usuario": "cristianamad0",
       "repos": [
-        { "nombre": "colombia-mcp", "nota": "Servidor MCP con festivos, NIT, liquidaciones y más" },
-        { "nombre": "festivos-colombia", "nota": "Festivos y días hábiles" },
-        { "nombre": "nit-colombia", "nota": "Dígito de verificación del NIT" },
-        { "nombre": "prestaciones-colombia", "nota": "Cesantías, prima, vacaciones y liquidación" },
-        { "nombre": "recargos-colombia", "nota": "Recargos nocturnos, dominicales y horas extra" },
-        { "nombre": "cufe-colombia", "nota": "CUFE y CUDE de la factura electrónica" },
-        { "nombre": "valor-en-letras", "nota": "Montos en pesos escritos en letras" },
-        { "nombre": "divipola-colombia", "nota": "Departamentos y municipios con códigos DANE" },
-        { "nombre": "wompi-java", "nota": "Pagos con Wompi en Java" },
-        { "nombre": "timeslots", "nota": "Reservas por bloques de tiempo" },
-        { "nombre": "cabrestero", "nota": "Plugin de Claude Code en español" }
+        { "nombre": "colombia-mcp", "nota": "Servidor MCP con festivos, NIT, liquidaciones y más", "en": { "nota": "MCP server with Colombian holidays, tax IDs, payroll and more" } },
+        { "nombre": "festivos-colombia", "nota": "Festivos y días hábiles", "en": { "nota": "Public holidays and business days" } },
+        { "nombre": "nit-colombia", "nota": "Dígito de verificación del NIT", "en": { "nota": "Tax ID (NIT) check digit" } },
+        { "nombre": "prestaciones-colombia", "nota": "Cesantías, prima, vacaciones y liquidación", "en": { "nota": "Severance, bonuses, vacation and final pay" } },
+        { "nombre": "recargos-colombia", "nota": "Recargos nocturnos, dominicales y horas extra", "en": { "nota": "Night, Sunday and overtime pay" } },
+        { "nombre": "cufe-colombia", "nota": "CUFE y CUDE de la factura electrónica", "en": { "nota": "E-invoice codes (CUFE and CUDE)" } },
+        { "nombre": "valor-en-letras", "nota": "Montos en pesos escritos en letras", "en": { "nota": "Peso amounts written out in Spanish words" } },
+        { "nombre": "divipola-colombia", "nota": "Departamentos y municipios con códigos DANE", "en": { "nota": "Departments and municipalities with DANE codes" } },
+        { "nombre": "wompi-java", "nota": "Pagos con Wompi en Java", "en": { "nota": "Wompi payments in Java" } },
+        { "nombre": "timeslots", "nota": "Reservas por bloques de tiempo", "en": { "nota": "Bookings in time slots" } },
+        { "nombre": "cabrestero", "nota": "Plugin de Claude Code en español", "en": { "nota": "Claude Code plugin in Spanish" } }
       ]
     },
     {
@@ -47,7 +56,8 @@
       "usuario": "cristianamad0",
       "url": "https://www.instagram.com/cristianamad0",
       "fotos": ["ig-1.jpg", "ig-2.jpg", "ig-3.jpg", "ig-4.jpg", "ig-5.jpg"],
-      "boton": "Seguir en Instagram"
+      "boton": "Seguir en Instagram",
+      "en": { "boton": "Follow on Instagram" }
     },
     {
       "tipo": "spotify",
@@ -59,7 +69,8 @@
         { "id": "3hs125LehJcsqxtgvzlU9e", "titulo": "La Funa", "artista": "Alcolirykoz" }
       ],
       "url": "https://open.spotify.com/user/n2bxbq7txkub15xv89tsetq7r",
-      "boton": "Mi perfil de Spotify"
+      "boton": "Mi perfil de Spotify",
+      "en": { "titulo": "On repeat", "subtitulo": "What I'm listening to", "boton": "My Spotify profile" }
     },
     {
       "tipo": "enlace",

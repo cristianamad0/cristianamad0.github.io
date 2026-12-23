@@ -41,6 +41,16 @@ Ejemplos para copiar:
 { "tipo": "seccion", "titulo": "Mis redes" }
 ```
 
+### Idioma
+
+Toda la página sale en el idioma de `"idioma"` en `config.json`: `"en"` (inglés) o `"es"` (español). Los botones y ventanas ya están traducidos. Tus propios textos se escriben en español y su traducción va en `"en"`, en el perfil, en cada bloque o en cada repo; lo que no tenga `"en"` sale igual:
+
+```json
+{ "tipo": "enlace", "titulo": "Mi blog", "url": "https://…", "icono": "web", "en": { "titulo": "My blog" } }
+```
+
+Si cambias el idioma, cambia también la descripción en las etiquetas del inicio de `index.html` (son las de la vista previa al compartir) y vuelve a crear `contacto.vcf`.
+
 Las estrellas de GitHub solo salen cuando un repo tiene al menos una. El `id` de una canción de Spotify es el código que va después de `/track/` en su enlace.
 
 **Íconos disponibles:** `github`, `instagram`, `spotify`, `tiktok`, `pinterest`, `facebook`, `youtube`, `whatsapp`, `x`, `linkedin`, `discord`, `twitch`, `correo`, `enlace`, `codigo`, `musica`, `estrella`, `calendario`, `ubicacion`, `juego`, `web`. Son de [Tabler Icons](https://tabler.io/icons) (MIT) y están dentro de `index.html`.

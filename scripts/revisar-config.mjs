@@ -26,6 +26,7 @@ const tipos = ['enlace', 'destacado', 'librerias', 'instagram', 'spotify', 'cuen
 const urlValida = u => { try { return ['https:', 'http:', 'mailto:', 'tel:'].includes(new URL(u).protocol); } catch { return false; } };
 const archivo = (ruta, donde) => { if (ruta && !urlValida(ruta) && !existe(ruta)) errores.push(`${donde}: no existe el archivo "${ruta}"`); };
 
+if ('idioma' in config && !['es', 'en'].includes(config.idioma)) errores.push('"idioma" debe ser "en" o "es"');
 if (!temas.includes(config.tema)) errores.push(`"tema" debe ser uno de: ${temas.join(', ')}`);
 if ('cambiarTema' in config && typeof config.cambiarTema !== 'boolean') errores.push('"cambiarTema" debe ser true o false, sin comillas');
 archivo(config.perfil?.foto, 'perfil.foto');
@@ -36,6 +37,7 @@ if (!Array.isArray(config.bloques)) errores.push('"bloques" debe ser una lista [
   if (!b || typeof b !== 'object') return errores.push(`${donde}: no es un bloque { ... }`);
   if (!tipos.includes(b.tipo)) return errores.push(`${donde}: "tipo" debe ser uno de: ${tipos.join(', ')}`);
   if (b.tipo !== 'seccion' && !b.titulo) errores.push(`${donde}: le falta "titulo"`);
+  if ('en' in b && (typeof b.en !== 'object' || Array.isArray(b.en))) errores.push(`${donde}: "en" debe ser un grupo { ... } con los textos en inglés`);
   if (b.icono && !iconos.includes(b.icono)) errores.push(`${donde}: el ícono "${b.icono}" no existe. Disponibles: ${iconos.join(', ')}`);
   if (['enlace', 'destacado', 'instagram'].includes(b.tipo) && !urlValida(b.url)) errores.push(`${donde}: "url" debe empezar por https://`);
   if (b.tipo === 'spotify') {

@@ -6,7 +6,8 @@ import { execFileSync } from 'node:child_process';
 
 const raiz = new URL('../', import.meta.url);
 const config = JSON.parse(readFileSync(new URL('config.json', raiz), 'utf8'));
-const c = config.contacto || {};
+const enIngles = config.idioma === 'en';
+const c = enIngles && config.contacto?.en ? { ...config.contacto, ...config.contacto.en } : (config.contacto || {});
 const pagina = c.pagina || 'https://cristianamad0.github.io/';
 
 // Texto de vCard: escapa comas, punto y coma y saltos de línea.
@@ -28,7 +29,7 @@ const lineas = [
   `N:${texto(c.apellido || '')};${texto(c.nombre || '')};;;`,
   `FN:${texto([c.nombre, c.apellido].filter(Boolean).join(' '))}`,
   c.apodo && `NICKNAME:${texto(c.apodo)}`,
-  `item1.URL:${pagina}`, 'item1.X-ABLabel:Mi página',
+  `item1.URL:${pagina}`, `item1.X-ABLabel:${enIngles ? 'My page' : 'Mi página'}`,
   ...redes.flatMap(([nombre, url], i) => [`item${i + 2}.URL:${url}`, `item${i + 2}.X-ABLabel:${texto(nombre)}`]),
   c.nota && `NOTE:${texto(c.nota)}`,
 ].filter(Boolean);
