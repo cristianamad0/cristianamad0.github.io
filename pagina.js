@@ -29,7 +29,7 @@ const TEXTOS = {
     falta: n => n === 1 ? 'Falta 1 día' : `Faltan ${n} días`, hoy: '¡Es hoy!', hace: n => n === 1 ? 'Fue ayer' : `Hace ${n} días`,
     error: 'No se pudo cargar la página. Mientras tanto, mis proyectos están en ',
     qr: 'Mostrar el código QR de esta página', temas: 'Cambiar el tema de la página', compartirPagina: 'Compartir esta página',
-    idioma: 'See this page in English', avatar: 'Tocar a la chucha', redes: 'Mis redes',
+    avatar: 'Tocar a la chucha', redes: 'Mis redes',
     qrTitulo: 'Escanea y parcha', qrTexto: 'Muéstrale este código a quien quiera estas redes.', qrAlt: 'Código QR de cristianamad0.github.io',
     descargar: 'Descargar', cerrar: 'Cerrar', temasTitulo: 'Escoge un tema', temasTexto: 'Se queda guardado en este celular o computador.', listo: 'Listo',
   },
@@ -40,18 +40,14 @@ const TEXTOS = {
     falta: n => n === 1 ? '1 day to go' : `${n} days to go`, hoy: "It's today!", hace: n => n === 1 ? 'Yesterday' : `${n} days ago`,
     error: "The page couldn't load. Meanwhile, my projects are at ",
     qr: "Show this page's QR code", temas: "Change the page's theme", compartirPagina: 'Share this page',
-    idioma: 'Ver la página en español', avatar: 'Poke the opossum', redes: 'My links',
+    avatar: 'Poke the opossum', redes: 'My links',
     qrTitulo: 'Scan me', qrTexto: 'Show this code to anyone who wants these links.', qrAlt: 'QR code for cristianamad0.github.io',
     descargar: 'Download', cerrar: 'Close', temasTitulo: 'Pick a theme', temasTexto: "It's saved on this phone or computer.", listo: 'Done',
   },
 };
 
-// Idioma: el que el visitante escogió antes, o el de su celular (español si está en español, si no inglés).
-function idiomaInicial() {
-  try { const g = localStorage.getItem('idioma'); if (g === 'es' || g === 'en') return g; } catch {}
-  return /^es\b/i.test(navigator.language || 'es') ? 'es' : 'en';
-}
-let idioma = idiomaInicial();
+// Idioma de toda la página: el de "idioma" en config.json ("en" o "es"). Se fija al cargar config.json.
+let idioma = 'es';
 const tx = clave => TEXTOS[idioma][clave];
 
 // Mezcla los textos en inglés de config.json ("en") cuando la página está en inglés.
@@ -356,6 +352,7 @@ let configuracion = null;
 
 function armar(config) {
   configuracion = config;
+  idioma = config.idioma === 'en' ? 'en' : 'es';
   temaDelDueño = TEMAS[config.tema] ? config.tema : 'oscuro';
   if (config.cambiarTema !== false) prepararSelectorDeTemas();
   aplicarTema((config.cambiarTema !== false && TEMAS[temaGuardado()]) ? temaGuardado() : temaDelDueño);
@@ -364,23 +361,15 @@ function armar(config) {
     document.querySelector('.avatar').src = p.foto;
     raiz.style.setProperty('--foto', `url("${encodeURI(p.foto)}")`);
   }
-  const botonIdioma = document.getElementById('cambiar-idioma');
-  botonIdioma.addEventListener('click', () => {
-    idioma = idioma === 'es' ? 'en' : 'es';
-    try { localStorage.setItem('idioma', idioma); } catch {}
-    pintar(configuracion);
-    window.goatcounter?.bind_events?.();
-  });
   pintar(config);
 }
 
-// Pone los textos y los bloques en el idioma actual. Se vuelve a llamar al cambiar de idioma.
+// Pone los textos y los bloques en el idioma de la página.
 function pintar(config) {
   raiz.lang = idioma;
   document.querySelectorAll('[data-t]').forEach(n => { n.textContent = tx(n.dataset.t); });
   document.querySelectorAll('[data-t-aria]').forEach(n => n.setAttribute('aria-label', tx(n.dataset.tAria)));
   document.querySelectorAll('[data-t-alt]').forEach(n => n.setAttribute('alt', tx(n.dataset.tAlt)));
-  document.querySelector('#cambiar-idioma span').textContent = idioma === 'es' ? 'EN' : 'ES';
   document.querySelectorAll('.temas button').forEach(b => { b.querySelector('.nombre-tema').textContent = TEMAS[b.dataset.tema][idioma === 'en' ? 'en' : 'nombre']; });
 
   const p = local(config.perfil || {});

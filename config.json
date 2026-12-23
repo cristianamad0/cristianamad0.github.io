@@ -1,4 +1,5 @@
 {
+  "idioma": "en",
   "tema": "oscuro",
   "cambiarTema": true,
   "perfil": {
@@ -17,7 +18,8 @@
     "nombre": "Cristian",
     "apellido": "Amado",
     "apodo": "cristianamad0",
-    "nota": "Mis redes y proyectos: cristianamad0.github.io"
+    "nota": "Mis redes y proyectos: cristianamad0.github.io",
+    "en": { "nota": "My links and projects: cristianamad0.github.io" }
   },
   "bloques": [
     {

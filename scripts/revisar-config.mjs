@@ -26,6 +26,7 @@ const tipos = ['enlace', 'destacado', 'librerias', 'instagram', 'spotify', 'cuen
 const urlValida = u => { try { return ['https:', 'http:', 'mailto:', 'tel:'].includes(new URL(u).protocol); } catch { return false; } };
 const archivo = (ruta, donde) => { if (ruta && !urlValida(ruta) && !existe(ruta)) errores.push(`${donde}: no existe el archivo "${ruta}"`); };
 
+if ('idioma' in config && !['es', 'en'].includes(config.idioma)) errores.push('"idioma" debe ser "en" o "es"');
 if (!temas.includes(config.tema)) errores.push(`"tema" debe ser uno de: ${temas.join(', ')}`);
 if ('cambiarTema' in config && typeof config.cambiarTema !== 'boolean') errores.push('"cambiarTema" debe ser true o false, sin comillas');
 archivo(config.perfil?.foto, 'perfil.foto');
