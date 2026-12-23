@@ -31,6 +31,7 @@ const TEXTOS = {
     qr: 'Mostrar el código QR de esta página', temas: 'Cambiar el tema de la página', compartirPagina: 'Compartir esta página',
     avatar: 'Tocar a la chucha', redes: 'Mis redes',
     qrTitulo: 'Escanea y parcha', qrTexto: 'Muéstrale este código a quien quiera estas redes.', qrAlt: 'Código QR de cristianamad0.github.io',
+    instalar: 'Instalar como app', instalada: 'Listo, ya está en tu pantalla de inicio',
     descargar: 'Descargar', cerrar: 'Cerrar', temasTitulo: 'Escoge un tema', temasTexto: 'Se queda guardado en este celular o computador.', listo: 'Listo',
   },
   en: {
@@ -42,6 +43,7 @@ const TEXTOS = {
     qr: "Show this page's QR code", temas: "Change the page's theme", compartirPagina: 'Share this page',
     avatar: 'Poke the opossum', redes: 'My links',
     qrTitulo: 'Scan me', qrTexto: 'Show this code to anyone who wants these links.', qrAlt: 'QR code for cristianamad0.github.io',
+    instalar: 'Install as an app', instalada: 'Done, it is on your home screen',
     descargar: 'Download', cerrar: 'Close', temasTitulo: 'Pick a theme', temasTexto: "It's saved on this phone or computer.", listo: 'Done',
   },
 };
@@ -502,6 +504,28 @@ avatar.addEventListener('click', () => {
   void avatar.offsetWidth; // reinicia la animación si la tocan seguido
   avatar.classList.add('punch');
   if (navigator.vibrate) navigator.vibrate(30);
+});
+
+// --- Instalar como app ---
+// Android y Chrome avisan cuando se puede instalar; ahí aparece el botón. En iPhone se instala desde
+// Compartir → Agregar a inicio, porque Safari no deja mostrar un botón propio.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+let pedidoDeInstalar = null;
+const botonInstalar = document.getElementById('instalar');
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  pedidoDeInstalar = e;
+  botonInstalar.hidden = false;
+});
+botonInstalar.addEventListener('click', async () => {
+  if (!pedidoDeInstalar) return;
+  pedidoDeInstalar.prompt();
+  const { outcome } = await pedidoDeInstalar.userChoice;
+  pedidoDeInstalar = null;
+  botonInstalar.hidden = true;
+  if (outcome === 'accepted') notify(tx('instalada'));
 });
 
 const qr = document.getElementById('qr');
