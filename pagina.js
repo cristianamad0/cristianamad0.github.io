@@ -127,18 +127,33 @@ const BLOQUES = {
       botonCompartir(url, b.titulo));
   },
 
+  // Lista de canciones con un solo reproductor: al tocar una canción, suena en el reproductor de Spotify
+  // y unas barritas se mueven mientras suena. Si la herramienta de Spotify no carga, tocar una canción
+  // solo la pone en el reproductor y el visitante le da play ahí.
   spotify(b) {
     const url = urlSegura(b.url);
-    const canciones = (b.canciones || []).filter(c => /^[A-Za-z0-9]{22}$/.test(c.id || ''));
+    const canciones = (b.canciones || []).filter(c => /^[A-Za-z0-9]{22}$/.test(c.id || '')).map(c => {
+      const [titulo, artista] = (c.nombre || '').split(', de ');
+      return { id: c.id, titulo: c.titulo || titulo || 'Canción', artista: c.artista || artista || '' };
+    });
+    if (!canciones.length) return null;
+    const reproductor = el('iframe', {
+      title: `${canciones[0].titulo} en Spotify`,
+      src: urlDelReproductor(canciones[0].id), height: '80', loading: 'lazy',
+      allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',
+    });
+    const filas = canciones.map((c, i) => el('li', {},
+      el('button', { type: 'button', class: 'cancion', 'aria-pressed': String(i === 0), 'aria-label': `Escuchar ${c.titulo}${c.artista ? ', de ' + c.artista : ''}`, 'data-goatcounter-click': 'cancion-' + slug(c.titulo) },
+        el('span', { class: 'num', 'aria-hidden': 'true' }, el('b', { text: String(i + 1) }), el('i', { class: 'eq' }, el('span'), el('span'), el('span'))),
+        el('span', { class: 'datos' }, el('strong', { text: c.titulo }), c.artista && el('small', { text: c.artista })),
+        el('span', { class: 'avance', 'aria-hidden': 'true' }))));
+    const lista = el('ol', { class: 'canciones' }, filas);
+    conectarReproductor(reproductor, lista, canciones);
     return el('div', { class: 'item card music' },
       el('div', { class: 'card-body' },
         etiqueta({ ...b, usuario: null }, 'spotify'),
-        canciones.map(c => el('iframe', {
-          title: (c.nombre || 'Canción') + ' en Spotify',
-          src: `https://open.spotify.com/embed/track/${c.id}?utm_source=generator&theme=0`,
-          height: '80', loading: 'lazy',
-          allow: 'autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture',
-        })),
+        el('div', { class: 'reproductor' }, reproductor),
+        lista,
         url && b.boton && el('a', { class: 'follow', href: url, rel: 'me', 'data-goatcounter-click': b.id || 'spotify', text: b.boton })),
       url ? botonCompartir(url, b.titulo) : null);
   },
@@ -160,6 +175,51 @@ const BLOQUES = {
     return b.titulo ? el('h2', { class: 'seccion', text: b.titulo }) : null;
   },
 };
+
+// --- Reproductor de Spotify (https://developer.spotify.com/documentation/embeds/references/iframe-api) ---
+
+function urlDelReproductor(id) {
+  return `https://open.spotify.com/embed/track/${id}?utm_source=generator&theme=0`;
+}
+
+function conectarReproductor(reproductor, lista, canciones) {
+  const botones = [...lista.querySelectorAll('.cancion')];
+  let actual = 0, control = null;
+
+  function marcar(i, sonando) {
+    botones.forEach((b, j) => {
+      b.setAttribute('aria-pressed', String(j === i));
+      b.classList.toggle('sonando', j === i && sonando);
+      if (j !== i) b.style.removeProperty('--avance');
+    });
+  }
+
+  botones.forEach((boton, i) => boton.addEventListener('click', () => {
+    if (control && i === actual) { control.togglePlay(); return; }
+    actual = i;
+    marcar(i, false);
+    if (control) {
+      control.loadUri('spotify:track:' + canciones[i].id);
+      control.play();
+    } else {
+      reproductor.src = urlDelReproductor(canciones[i].id);
+      reproductor.title = `${canciones[i].titulo} en Spotify`;
+    }
+  }));
+
+  // La herramienta de Spotify toma el reproductor y avisa cuando suena, se pausa o avanza.
+  window.onSpotifyIframeApiReady = api => {
+    api.createController(reproductor, { uri: 'spotify:track:' + canciones[actual].id, width: '100%', height: 80 }, c => {
+      control = c;
+      c.addListener('playback_update', e => {
+        const { isPaused, position, duration } = e.data || {};
+        marcar(actual, !isPaused);
+        if (duration) botones[actual].style.setProperty('--avance', (100 * position / duration).toFixed(1) + '%');
+      });
+    });
+  };
+  document.body.append(el('script', { src: 'https://open.spotify.com/embed/iframe-api/v1', async: true }));
+}
 
 // --- Estrellas y lenguajes desde GitHub (una sola consulta, guardada una hora) ---
 
