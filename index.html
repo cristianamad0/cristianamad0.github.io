@@ -44,8 +44,10 @@
  }
 }
 </script>
-<link rel="stylesheet" href="temas.css">
-<link rel="stylesheet" href="estilos.css">
+<!-- Versión de la página: súbela (en las tres líneas) cada vez que cambien temas.css, estilos.css o pagina.js,
+     para que los celulares traigan los archivos nuevos juntos y no mezclen código viejo con nuevo. -->
+<link rel="stylesheet" href="temas.css?v=4">
+<link rel="stylesheet" href="estilos.css?v=4">
 <script>
 // Pone el tema que el visitante escogió antes, para que la página no parpadee al cargar.
 try { var t = localStorage.getItem('tema'); if (t) document.documentElement.dataset.tema = t; } catch (e) {}
@@ -129,6 +131,6 @@ try { var t = localStorage.getItem('tema'); if (t) document.documentElement.data
 </dialog>
 
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="pagina.js" defer></script>
+<script src="pagina.js?v=4" defer></script>
 </body>
 </html>

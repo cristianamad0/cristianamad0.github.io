@@ -15,6 +15,8 @@ const TEMAS = {
 // Colores de los lenguajes en la lista de librerías (los mismos que usa GitHub).
 const LENGUAJES = { Java: '#b07219', TypeScript: '#3178c6', JavaScript: '#f1e05a', Python: '#3572A5', Kotlin: '#A97BFF', HTML: '#e34c26', CSS: '#663399', Shell: '#89e051' };
 
+// Versión con la que index.html pidió este archivo; config.json se pide con la misma para que no se mezclen.
+const VERSION = new URL(document.currentScript.src).searchParams.get('v') || '0';
 const raiz = document.documentElement;
 const main = document.querySelector('main');
 const lista = document.querySelector('.links');
@@ -332,7 +334,7 @@ function cargarContador() {
 const temaPrevio = temaGuardado();
 if (TEMAS[temaPrevio]) raiz.dataset.tema = temaPrevio;
 
-fetch('config.json', { cache: 'no-cache' })
+fetch(`config.json?v=${VERSION}`)
   .then(r => { if (!r.ok) throw new Error('config.json respondió ' + r.status); return r.json(); })
   .then(armar)
   .catch(avisarError)

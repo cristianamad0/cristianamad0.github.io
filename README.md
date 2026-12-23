@@ -49,6 +49,7 @@ Las estrellas de GitHub solo salen cuando un repo tiene al menos una. El `id` de
 - **La vista previa al compartir el enlace** (WhatsApp, Instagram, Facebook): las apps no leen `config.json`, así que si cambias el nombre o la bio, cámbialos también en las etiquetas `og:title`, `og:description` y `description` al inicio de `index.html`.
 - **Las fotos:** reemplaza `avatar.png` (400×400), `ig-1.jpg` (la grande, 600×800) e `ig-2.jpg` a `ig-5.jpg` (400×400). Súbelas sin la ubicación del celular. `preview.png` (1200×630) es la imagen de la vista previa y `qr.png` es el código QR.
 - **Los temas:** están en `temas.css`. Para crear uno, copia un bloque, cámbiale el nombre y los colores, y agrégalo a la lista `TEMAS` al inicio de `pagina.js`.
+- **La versión de los archivos:** `index.html` pide `temas.css`, `estilos.css` y `pagina.js` con `?v=` y un número. Si cambias alguno de esos tres archivos, sube ese número en las tres líneas; así los celulares traen todo nuevo de una vez. Cambiar solo `config.json` no necesita nada de esto: se actualiza solo en unos 10 minutos.
 
 ## Revisión automática
 
