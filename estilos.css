@@ -96,6 +96,16 @@ h1{font-family:var(--letra-titulo,inherit);font-size:28px;margin:18px 0 6px;lett
 .music .follow:hover{background:var(--pildora-hover)}
 .music .more{top:34px}
 
+/* Lo último que publiqué */
+.actividad{width:100%;display:grid;gap:8px;text-align:left}
+.actividad a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:calc(var(--radio) - 6px);background:var(--repo);border:var(--borde-repo,0);color:var(--texto);text-decoration:none}
+.actividad a:hover{background:var(--repo-hover)}
+.actividad .icon{flex:none;font-size:22px;color:var(--acento)}
+.actividad span{flex:1;min-width:0;display:flex;flex-direction:column}
+.actividad small{font-size:12px;color:var(--suave)}
+.actividad strong{font-size:15px;font-family:var(--letra-titulo,inherit);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actividad time{flex:none;font-size:12px;color:var(--suave)}
+
 /* Cuenta regresiva */
 .cuenta .numero{font-family:var(--letra-titulo,inherit);font-size:40px;font-weight:800;line-height:1;color:var(--acento)}
 
