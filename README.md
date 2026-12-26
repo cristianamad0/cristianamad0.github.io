@@ -66,14 +66,9 @@ Las estrellas de GitHub solo salen cuando un repo tiene al menos una. El `id` de
 - **Los temas:** están en `temas.css`. Para crear uno, copia un bloque, cámbiale el nombre y los colores, y agrégalo a la lista `TEMAS` al inicio de `pagina.js`.
 - **La versión de los archivos:** `index.html` pide `temas.css`, `estilos.css` y `pagina.js` con `?v=` y un número. Si cambias alguno de esos tres archivos, sube ese número en las tres líneas; así los celulares traen todo nuevo de una vez. Cambiar solo `config.json` no necesita nada de esto: se actualiza solo en unos 10 minutos.
 
-## Instalarla como app
+## Sin internet
 
-La página se puede instalar como una app, con la foto de perfil como ícono, y abre aunque no haya internet (con lo último que se vio).
-
-- **iPhone:** en Safari, Compartir → **Agregar a inicio**.
-- **Android y Chrome en computador:** aparece un botón con un celular arriba a la derecha; también sale en el menú del navegador como **Instalar app**.
-
-Los íconos son `icono-192.png`, `icono-512.png` e `icono-adaptable-512.png` (el dibujo con margen, para Android). Si cambias la foto de perfil, cámbialos también. `sw.js` es lo que guarda la página para abrirla sin internet.
+`sw.js` guarda la página en el celular de quien la visita, así abre más rápido y, si no hay internet, muestra lo último que se vio. La página no se ofrece para instalar como app: no tiene botón de instalar ni `manifest.webmanifest`, así que Chrome tampoco muestra su botón "Instalar". Si en algún momento la quieres instalable otra vez, se recupera del PR #8 en el historial de git.
 
 ## Revisión automática
 
