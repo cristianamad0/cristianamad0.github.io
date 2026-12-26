@@ -14,7 +14,7 @@ const pagina = c.pagina || 'https://cristianamad0.github.io/';
 const texto = s => String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
 
 // Cada red con su nombre, sacada de los bloques de config.json.
-const NOMBRES = { github: 'GitHub', instagram: 'Instagram', spotify: 'Spotify', tiktok: 'TikTok', pinterest: 'Pinterest', facebook: 'Facebook', youtube: 'YouTube', x: 'X', linkedin: 'LinkedIn', discord: 'Discord', twitch: 'Twitch' };
+const NOMBRES = { github: 'GitHub', instagram: 'Instagram', spotify: 'Spotify', tiktok: 'TikTok', pinterest: 'Pinterest', facebook: 'Facebook', youtube: 'YouTube', x: 'X', linkedin: 'LinkedIn', discord: 'Discord', twitch: 'Twitch', steam: 'Steam' };
 const redes = [];
 for (const b of config.bloques || []) {
   if (b.oculto) continue;
