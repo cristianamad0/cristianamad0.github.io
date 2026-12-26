@@ -34,7 +34,6 @@ const TEXTOS = {
     avatar: 'Tocar a la chucha', redes: 'Mis redes',
     qrTitulo: 'Escanea y parcha', qrTexto: 'Muéstrale este código a quien quiera estas redes.', qrAlt: 'Código QR de cristianamad0.github.io',
     abreElArchivo: 'Abre el archivo descargado para agregar el contacto', abrirTitulo: 'Ábrela en tu navegador', abrirTexto: 'El navegador de esta app no deja guardar contactos. Toca ••• arriba y escoge Abrir en el navegador (Safari o Chrome); ahí vuelve a tocar Guardar contacto.', copiarEnlace: 'Copiar enlace',
-    instalar: 'Instalar como app', instalada: 'Listo, ya está en tu pantalla de inicio',
     descargar: 'Descargar', cerrar: 'Cerrar', temasTitulo: 'Escoge un tema', temasTexto: 'Se queda guardado en este celular o computador.', listo: 'Listo',
   },
   en: {
@@ -47,7 +46,6 @@ const TEXTOS = {
     avatar: 'Poke the opossum', redes: 'My links',
     qrTitulo: 'Scan me', qrTexto: 'Show this code to anyone who wants these links.', qrAlt: 'QR code for cristianamad0.github.io',
     abreElArchivo: 'Open the downloaded file to add the contact', abrirTitulo: 'Open it in your browser', abrirTexto: "This app's browser can't save contacts. Tap ••• at the top and choose Open in browser (Safari or Chrome), then tap Save contact again.", copiarEnlace: 'Copy link',
-    instalar: 'Install as an app', instalada: 'Done, it is on your home screen',
     descargar: 'Download', cerrar: 'Close', temasTitulo: 'Pick a theme', temasTexto: "It's saved on this phone or computer.", listo: 'Done',
   },
 };
@@ -541,27 +539,10 @@ avatar.addEventListener('click', () => {
   if (navigator.vibrate) navigator.vibrate(30);
 });
 
-// --- Instalar como app ---
-// Android y Chrome avisan cuando se puede instalar; ahí aparece el botón. En iPhone se instala desde
-// Compartir → Agregar a inicio, porque Safari no deja mostrar un botón propio.
+// --- Guardar la página para abrirla rápido y sin internet ---
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-let pedidoDeInstalar = null;
-const botonInstalar = document.getElementById('instalar');
-window.addEventListener('beforeinstallprompt', e => {
-  e.preventDefault();
-  pedidoDeInstalar = e;
-  botonInstalar.hidden = false;
-});
-botonInstalar.addEventListener('click', async () => {
-  if (!pedidoDeInstalar) return;
-  pedidoDeInstalar.prompt();
-  const { outcome } = await pedidoDeInstalar.userChoice;
-  pedidoDeInstalar = null;
-  botonInstalar.hidden = true;
-  if (outcome === 'accepted') notify(tx('instalada'));
-});
 
 const ventanaNavegador = document.getElementById('abrir-navegador');
 document.getElementById('cerrar-navegador').addEventListener('click', () => ventanaNavegador.close());
