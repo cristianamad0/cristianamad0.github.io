@@ -92,6 +92,14 @@
       "usuario": "Cristian Amado",
       "icono": "facebook",
       "url": "https://www.facebook.com/cristianfarid.amadopena.7"
+    },
+    {
+      "tipo": "enlace",
+      "titulo": "Steam",
+      "usuario": "Cristian Amado",
+      "icono": "steam",
+      "url": "https://steamcommunity.com/profiles/76561199545459494",
+      "enContacto": false
     }
   ],
   "pie": "© 2026 cristianamad0"

@@ -18,7 +18,7 @@ Todo lo que se ve en la página sale de **`config.json`**: el tema, el nombre, l
 
 - **`tema`**: `oscuro`, `vidrio`, `claro`, `neo`, `terminal`, `papel` o `pantano`.
 - **`cambiarTema`**: con `true`, los visitantes ven un botón con una paleta para escoger otro tema (se les queda guardado en su celular). Con `false`, todos ven el tuyo.
-- **`bloques`**: los botones, en el orden en que salen. Para esconder uno sin borrarlo, agrégale `"oculto": true`.
+- **`bloques`**: los botones, en el orden en que salen. Para esconder uno sin borrarlo, agrégale `"oculto": true`. Para que una red salga en la página pero no en la tarjeta de "Guardar contacto", agrégale `"enContacto": false` (así está Steam).
 
 ### Tipos de bloque
 
@@ -54,7 +54,7 @@ Si cambias el idioma, cambia también la descripción en las etiquetas del inici
 
 Las estrellas de GitHub solo salen cuando un repo tiene al menos una. El `id` de una canción de Spotify es el código que va después de `/track/` en su enlace. El `color` (opcional, como `"#295e00"`) es el del fondo de la tarjeta que Spotify le pone a esa canción; las barritas y la línea de avance usan ese tono. Sin `color`, usan el color del tema.
 
-**Íconos disponibles:** `github`, `instagram`, `spotify`, `tiktok`, `pinterest`, `facebook`, `youtube`, `whatsapp`, `x`, `linkedin`, `discord`, `twitch`, `correo`, `enlace`, `codigo`, `musica`, `estrella`, `calendario`, `ubicacion`, `juego`, `web`. Son de [Tabler Icons](https://tabler.io/icons) (MIT) y están dentro de `index.html`.
+**Íconos disponibles:** `github`, `instagram`, `spotify`, `tiktok`, `pinterest`, `facebook`, `youtube`, `whatsapp`, `x`, `linkedin`, `discord`, `twitch`, `steam`, `correo`, `enlace`, `codigo`, `musica`, `estrella`, `calendario`, `ubicacion`, `juego`, `web`. Son de [Tabler Icons](https://tabler.io/icons) (MIT) y están dentro de `index.html`.
 
 ### Lo que no está en config.json
 

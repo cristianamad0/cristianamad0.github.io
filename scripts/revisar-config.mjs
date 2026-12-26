@@ -38,6 +38,7 @@ if (!Array.isArray(config.bloques)) errores.push('"bloques" debe ser una lista [
   if (!tipos.includes(b.tipo)) return errores.push(`${donde}: "tipo" debe ser uno de: ${tipos.join(', ')}`);
   if (b.tipo !== 'seccion' && !b.titulo) errores.push(`${donde}: le falta "titulo"`);
   if ('en' in b && (typeof b.en !== 'object' || Array.isArray(b.en))) errores.push(`${donde}: "en" debe ser un grupo { ... } con los textos en inglés`);
+  if ('enContacto' in b && typeof b.enContacto !== 'boolean') errores.push(`${donde}: "enContacto" debe ser true o false`);
   if (b.icono && !iconos.includes(b.icono)) errores.push(`${donde}: el ícono "${b.icono}" no existe. Disponibles: ${iconos.join(', ')}`);
   if (['enlace', 'destacado', 'instagram'].includes(b.tipo) && !urlValida(b.url)) errores.push(`${donde}: "url" debe empezar por https://`);
   if (b.tipo === 'spotify') {
@@ -60,7 +61,7 @@ if (!Array.isArray(config.bloques)) errores.push('"bloques" debe ser una lista [
 // Aviso (no error): si la tarjeta de contacto no tiene algún enlace de config.json, está desactualizada.
 if (existe('contacto.vcf')) {
   const vcf = leer('contacto.vcf').replace(/\r\n /g, '');
-  const faltan = (config.bloques || []).filter(b => !b.oculto && ['enlace', 'destacado', 'instagram'].includes(b.tipo) && b.url && !vcf.includes(b.url)).map(b => b.titulo);
+  const faltan = (config.bloques || []).filter(b => !b.oculto && b.enContacto !== false && ['enlace', 'destacado', 'instagram'].includes(b.tipo) && b.url && !vcf.includes(b.url)).map(b => b.titulo);
   if (faltan.length) console.warn(`Aviso: contacto.vcf no tiene ${faltan.join(', ')}. Corre node scripts/generar-contacto.mjs para actualizarlo.`);
 }
 
