@@ -106,13 +106,22 @@ function botonCompartir(url, titulo) {
   return el('button', { class: 'more', type: 'button', 'data-share': url, 'data-title': titulo, 'aria-label': tx('compartir')(titulo) }, icono('puntos'));
 }
 
+// Los nombres propios no se traducen: si el navegador traduce la página (por ejemplo al español),
+// "Steam" no debe salir como "Vapor". Un título es nombre propio si es igual al ícono
+// (Steam con el ícono steam) o si el bloque trae "traducir": false. Los usuarios nunca se traducen.
+function esNombrePropio(b, iconoPequeño) {
+  if (b.traducir === false) return true;
+  const icono = b.icono || iconoPequeño;
+  return Boolean(icono && b.titulo) && b.titulo.toLowerCase().replace(/\s+/g, '') === icono;
+}
+
 // Título del botón, con la etiqueta de arriba y el texto pequeño de abajo (subtítulo o usuario).
 function etiqueta(b, iconoPequeño) {
   const pequeño = b.subtitulo || b.usuario;
   return el('span', { class: 'label' },
     b.etiqueta && el('span', { class: 'tag', text: b.etiqueta }),
-    el('strong', { text: b.titulo }),
-    pequeño && el('small', {}, iconoPequeño ? icono(iconoPequeño) : null, pequeño));
+    el('strong', { text: b.titulo, translate: esNombrePropio(b, iconoPequeño) ? 'no' : null }),
+    pequeño && el('small', { translate: b.subtitulo ? null : 'no' }, iconoPequeño ? icono(iconoPequeño) : null, pequeño));
 }
 
 // --- Tipos de bloque ---
@@ -140,7 +149,7 @@ const BLOQUES = {
     const ul = el('ul', { class: 'repos', id: idLista, hidden: true },
       repos.map(r => el('li', {},
         el('a', { href: perfil + '/' + encodeURIComponent(r.nombre), 'data-repo': r.nombre, 'data-goatcounter-click': 'repo-' + slug(r.nombre) },
-          el('strong', { text: r.nombre }),
+          el('strong', { text: r.nombre, translate: 'no' }),
           r.nota && el('small', { text: r.nota }),
           el('span', { class: 'meta' })))));
     const boton = el('button', { class: 'toggle', type: 'button', 'aria-expanded': 'false', 'aria-controls': idLista },
@@ -189,7 +198,7 @@ const BLOQUES = {
     const filas = canciones.map((c, i) => el('li', {},
       el('button', { type: 'button', class: 'cancion', style: c.color ? `--cancion-clara:${tono(c.color, 0.62)};--cancion-oscura:${tono(c.color, 0.36)}` : null, 'aria-pressed': String(i === 0), 'aria-label': tx('escuchar')(c.titulo, c.artista), 'data-goatcounter-click': 'cancion-' + slug(c.titulo) },
         el('span', { class: 'num', 'aria-hidden': 'true' }, el('b', { text: String(i + 1) }), el('i', { class: 'eq' }, el('span'), el('span'), el('span'))),
-        el('span', { class: 'datos' }, el('strong', { text: c.titulo }), c.artista && el('small', { text: c.artista })),
+        el('span', { class: 'datos', translate: 'no' }, el('strong', { text: c.titulo }), c.artista && el('small', { text: c.artista })),
         el('span', { class: 'avance', 'aria-hidden': 'true' }))));
     const lista = el('ol', { class: 'canciones' }, filas);
     conectarReproductor(reproductor, lista, canciones);

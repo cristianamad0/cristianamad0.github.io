@@ -19,6 +19,7 @@ Todo lo que se ve en la página sale de **`config.json`**: el tema, el nombre, l
 - **`tema`**: `oscuro`, `vidrio`, `claro`, `neo`, `terminal`, `papel` o `pantano`.
 - **`cambiarTema`**: con `true`, los visitantes ven un botón con una paleta para escoger otro tema (se les queda guardado en su celular). Con `false`, todos ven el tuyo.
 - **`bloques`**: los botones, en el orden en que salen. Para esconder uno sin borrarlo, agrégale `"oculto": true`. Para que una red salga en la página pero no en la tarjeta de "Guardar contacto", agrégale `"enContacto": false` (así está Steam).
+- **Traductor del navegador:** si alguien traduce la página, los nombres de las redes no se traducen (así "Steam" no sale como "Vapor"). Esto pasa solo cuando el título es igual al ícono. Para proteger otro título, agrégale `"traducir": false`. Los usuarios, las canciones y los nombres de los repos tampoco se traducen.
 
 ### Tipos de bloque
 
