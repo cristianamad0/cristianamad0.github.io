@@ -18,7 +18,7 @@ Todo lo que se ve en la página sale de **`config.json`**: el tema, el nombre, l
 
 - **`tema`**: `oscuro`, `vidrio`, `claro`, `neo`, `terminal`, `papel` o `pantano`.
 - **`cambiarTema`**: con `true`, los visitantes ven un botón con una paleta para escoger otro tema (se les queda guardado en su celular). Con `false`, todos ven el tuyo.
-- **`bloques`**: los botones, en el orden en que salen. Para esconder uno sin borrarlo, agrégale `"oculto": true`.
+- **`bloques`**: los botones, en el orden en que salen. Para esconder uno sin borrarlo, agrégale `"oculto": true`. Para que una red salga en la página pero no en la tarjeta de "Guardar contacto", agrégale `"enContacto": false` (así está Steam).
 
 ### Tipos de bloque
 
