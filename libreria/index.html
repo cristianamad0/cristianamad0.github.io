@@ -133,13 +133,29 @@ body.puerta :is(nav,.top .b,#view,#msg){display:none}body.puerta .top h1{margin:
 /* Fuera de Claude los datos viven en este navegador y el buscador consulta los catálogos en vivo. */
 const local=!window.claude?.use;
 /* Al publicar una versión nueva se sube este número: las páginas abiertas la toman solas. */
-const VE='5';
+const VE='6';
 const LK='libreria-v1',CK='libreria-ajustes',AK='libreria-cuenta',rd=(k,z)=>{try{return JSON.parse(localStorage.getItem(k))||z}catch{return z}};
 /* Sin cuenta los libros quedan en LK. Con cuenta hay una copia local por cuenta y la de la nube. */
 let cu=rd(AK,null);const key=()=>cu?LK+':'+cu.uid:LK;
 let D=rd(key(),{}),nubeMsg='',M=null,dentro=null,nube=false,limpio=false,baja=null,fallo=false,env=new Map;const subs=new Set,fire=()=>subs.forEach(f=>f());
 const keep=n=>{try{localStorage.setItem(key(),JSON.stringify(n))}catch{if(!nube)throw{code:'quota_exceeded'}}D=n};
-const putAll=o=>{const n={...D},ks=Object.keys(o);for(const p of ks){const d=o[p],t=Math.max(Date.now(),(D[p]?.t||0)+1);n[p]=d?{t,d:JSON.parse(JSON.stringify(d))}:{t,x:1}}keep(n);limpio=false;fire();if(nube)enviar(ks)};
+/* Hora corregida con la del servidor, para que un dispositivo con el reloj mal no le gane siempre a los demás. */
+let des=0;const ahora=()=>Date.now()+des;
+const reloj=async()=>{if(!location.protocol.startsWith('http'))return;try{const r=await fetch('./',{method:'HEAD',cache:'no-store'}),x=Date.parse(r.headers.get('date'))-Date.now();des=Math.abs(x)>6e4?x:0}catch{}};
+const sana=v=>{const h=ahora();if(!v||v.t<=h+3e4)return v;const m=x=>Math.min(x,h);return{...v,t:h,...(v.b!=null?{b:m(v.b)}:{}),...(v.f?{f:Object.fromEntries(Object.entries(v.f).map(([k,x])=>[k,m(x)]))}:{})}};
+/* Cada documento guarda t (último cambio), d (los campos), b (hora de los campos sin fecha propia) y f (hora de cada campo que cambió después). Uno borrado es {t,x:1}.
+   Al unir dos versiones gana el valor más reciente de cada campo. Las notas se suman, y sinNotas recuerda las borradas para que no vuelvan. */
+const S=v=>JSON.stringify(v,(k,x)=>x&&typeof x=='object'&&!Array.isArray(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,x[k]])):x);
+const hora=(v,k)=>Math.min(v.t,v.f?.[k]??v.b??v.t),nk=n=>H(S(n)).toString(36);
+const unenotas=(a,b,sin)=>{const m=new Map,q=new Set(sin);for(const n of[...lnotas(a),...lnotas(b)]){const k=nk(n);if(!q.has(k))m.set(k,n)}const l=[...m];return l.sort(([i,x],[j,y])=>x.fecha.localeCompare(y.fecha)||(x.v||'').localeCompare(y.v||'')||i.localeCompare(j)).map(x=>x[1])};
+const une=(A,B)=>{if(!A||!B)return A||B;if(A.x||B.x){if(A.x&&B.x)return A.t>=B.t?A:B;const[x,v]=A.x?[A,B]:[B,A];return x.t>v.t?{t:x.t,x:1}:v}if(S(A)==S(B))return A;
+const t=Math.max(A.t,B.t),b=Math.min(A.b??A.t,B.b??B.t),d={},f={},sin=[...new Set([...(A.d.sinNotas||[]),...(B.d.sinNotas||[])])].sort();
+for(const k of new Set([...Object.keys(A.d),...Object.keys(B.d),...Object.keys(A.f||{}),...Object.keys(B.f||{})])){const x=hora(A,k),y=hora(B,k),v=x>y||x==y&&(S(A.d[k])||'')>=(S(B.d[k])||'')?A.d[k]:B.d[k];if(v!==undefined)d[k]=v;if(Math.max(x,y)>b)f[k]=Math.max(x,y)}
+if(S(A.d.notas)!=S(B.d.notas)){const l=unenotas(A.d.notas,B.d.notas,sin);d.notas=l}if(sin.length)d.sinNotas=sin;return{t,d,b,...(Object.keys(f).length?{f}:{})}};
+const cambia=(v,d,t)=>{if(!d)return{t,x:1};d=JSON.parse(JSON.stringify(d));if(!v?.d||v.x)return{t,d};
+if(v.d.notas&&S(v.d.notas)!=S(d.notas)){const q=new Set((d.notas=lnotas(d.notas)).map(nk)),sin=[...new Set([...(v.d.sinNotas||[]),...lnotas(v.d.notas).map(nk).filter(k=>!q.has(k))])].sort();if(sin.length)d.sinNotas=sin;d.notas=d.notas.map(n=>sin.includes(nk(n))?{...n,v:t.toString(36)}:n)}else if(v.d.sinNotas)d.sinNotas=v.d.sinNotas;
+const f={...v.f};let hay=false;for(const k of new Set([...Object.keys(v.d),...Object.keys(d)]))if(S(v.d[k])!=S(d[k])){f[k]=t;hay=true}return hay?{t,d,b:v.b??v.t,f}:v};
+const putAll=o=>{const n={...D},ks=Object.keys(o);for(const p of ks){const v=sana(D[p]);n[p]=cambia(v,o[p],Math.max(ahora(),(v?.t||0)+1))}keep(n);limpio=false;fire();if(nube)enviar(ks)};
 const put=(p,d)=>putAll({[p]:d});
 const meta={metadata:{fromCache:false}},has=p=>D[p]&&!D[p].x;
 const ldb={doc:p=>({set:async d=>put(p,d),update:async d=>{if(!has(p))throw{code:'invalid_argument'};put(p,{...D[p].d,...d})},delete:async()=>put(p,null),onSnapshot:n=>{const f=()=>n({...meta,exists:!!has(p),data:()=>has(p)?D[p].d:undefined});subs.add(f);queueMicrotask(f)}}),
@@ -150,16 +166,20 @@ const alDia=async()=>{if(!location.protocol.startsWith('http')||Date.now()-visto
 if(local)document.addEventListener('visibilitychange',()=>document.hidden||alDia());
 const say=t=>{nubeMsg=t;const e=document.getElementById('c-st');if(e)e.textContent=t};
 const vale=k=>/^(books|settings)\/[\w-]+$/.test(k);
-const enviar=l=>{l.forEach(k=>env.set(k,D[k].t));say('Guardando en tu cuenta');M.subir(l.map(k=>[k,D[k]])).then(mal=>{if(!mal.length)return;fallo=true;say('Algunos cambios no se pudieron guardar en tu cuenta. Siguen en este dispositivo. Abre la página otra vez para reintentar.')})};
-/* Une la nube con la copia local: en cada libro gana el cambio más reciente. La primera vez suma los libros que había sin cuenta. */
-const llega=(R,{deCache,pendiente})=>{if(deCache)return say('Sin conexión. Los cambios se guardan aquí y suben a tu cuenta cuando vuelva internet.');
-const n={...D},antes=rd(LK,{});let inn=false;for(const k in R)if(vale(k)&&(R[k].d||R[k].x)&&(!n[k]||R[k].t>n[k].t)){n[k]=R[k];inn=true}
-if(!nube)for(const k in antes)if(vale(k)&&antes[k].d&&(!n[k]||k.startsWith('books/')&&antes[k].t>n[k].t)){n[k]=antes[k];inn=true}
+/* Si lo enviado se cruzó con otro cambio y la nube quedó distinta, se vuelve a enviar, hasta tres veces. */
+/* Si hay internet y la nube sigue callada, se abre la conexión otra vez, cada vez con más espera. */
+let sinRed=false,velaT,espera=5e3;const despierta=()=>{if(M&&dentro&&navigator.onLine)M.reconectar().catch(()=>{});if(sinRed)vela()},vela=()=>{clearTimeout(velaT);velaT=setTimeout(()=>{if(!sinRed||!dentro)return;espera=Math.min(espera*2,12e4);despierta()},espera)};
+addEventListener('online',()=>{espera=5e3;despierta()});document.addEventListener('visibilitychange',()=>document.hidden||sinRed&&despierta());
+let R0={};const vez=new Map,enviar=async(l,otra)=>{l.forEach(k=>env.set(k,S(D[k])));say('Guardando en tu cuenta');const mal=await M.subir(l.map(k=>[k,D[k],R0[k]]));if(!mal.length)return;if(!otra){await reloj();const n={...D};mal.forEach(k=>n[k]=sana(n[k]));keep(n);return enviar(mal,true)}fallo=true;say('Algunos cambios no se pudieron guardar en tu cuenta. Siguen en este dispositivo. Abre la página otra vez para reintentar.')};
+/* Une la nube con la copia local. La primera vez suma los libros que había sin cuenta. */
+const llega=(R,{deCache,pendiente})=>{if(nube||!deCache)R0=R;if(sinRed!=deCache){sinRed=deCache;espera=5e3;deCache?vela():clearTimeout(velaT)}if(deCache)return say('Sin conexión. Los cambios se guardan aquí y suben a tu cuenta cuando vuelva internet.');
+const n={...D},antes=rd(LK,{});let inn=false;const mete=(k,v)=>{if(S(v)!=S(n[k])){n[k]=v;inn=true}};if(!nube)for(const k in n)mete(k,sana(n[k]));for(const k in R)if(vale(k)&&(R[k].d||R[k].x))mete(k,une(n[k],R[k]));
+if(!nube)for(const k in antes)if(vale(k)&&antes[k].d&&(!n[k]||k.startsWith('books/')))mete(k,une(n[k],sana(antes[k])));
 nube=true;if(inn){keep(n);fire()}
-const falta=Object.keys(D).filter(k=>vale(k)&&(!R[k]||D[k].t>R[k].t)),l=falta.filter(k=>env.get(k)!=D[k].t);limpio=!falta.length&&!pendiente;if(l.length)enviar(l);
+const falta=Object.keys(D).filter(k=>vale(k)&&S(D[k])!=S(R[k])),l=falta.filter(k=>{const x=S(D[k]);if(env.get(k)!=x){vez.delete(k);return true}const n=vez.get(k)||0;if(pendiente||n>2)return false;vez.set(k,n+1);return true});limpio=!falta.length&&!pendiente;if(l.length)enviar(l);
 if(limpio){say('Todo está guardado en tu cuenta.');const c=Object.keys(antes).filter(k=>k.startsWith('books/')&&antes[k].d).length;localStorage.removeItem(LK);if(c)toast(c==1?'Tu libro ya está en tu cuenta':`Tus ${c} libros ya están en tu cuenta`)}else if(!fallo&&!l.length)say('Guardando en tu cuenta')};
 const fuera=()=>{baja?.();baja=null;cu=null;dentro=nube=limpio=false;D=rd(LK,{});$('cdlg').close();fire();cbot()};
-const usuario=u=>{baja?.();baja=null;nube=limpio=fallo=false;env=new Map;dentro=!!u;if(u){localStorage.removeItem(SK);$('ge').textContent='';const otro=cu?.uid!=u.uid;cu=u;try{localStorage.setItem(AK,JSON.stringify(u))}catch{}if(otro){D=rd(key(),{});fire()}say('Abriendo tu cuenta');baja=M.escuchar(llega,e=>{nube=false;if(e.code=='permission-denied'){localStorage.removeItem(AK);fuera();M.salir();const x='Esa cuenta no tiene acceso a esta librería. Entra con otro correo.';$('le').textContent=$('ge').textContent=x;return toast(x)}say('No se pudo abrir tu cuenta. Los cambios siguen guardados en este dispositivo.');toast('No se pudo abrir tu cuenta')})}else if(cu&&!rd(AK,null))return fuera();cbot()};
+const usuario=u=>{baja?.();baja=null;nube=limpio=fallo=false;env=new Map;vez.clear();R0={};dentro=!!u;if(u){localStorage.removeItem(SK);$('ge').textContent='';const otro=cu?.uid!=u.uid;cu=u;try{localStorage.setItem(AK,JSON.stringify(u))}catch{}if(otro){D=rd(key(),{});fire()}say('Abriendo tu cuenta');sinRed=true;espera=5e3;vela();baja=M.escuchar(llega,e=>{nube=false;if(e.code=='permission-denied'){localStorage.removeItem(AK);fuera();M.salir();const x='Esa cuenta no tiene acceso a esta librería. Entra con otro correo.';$('le').textContent=$('ge').textContent=x;return toast(x)}say('No se pudo abrir tu cuenta. Los cambios siguen guardados en este dispositivo.');toast('No se pudo abrir tu cuenta')})}else if(cu&&!rd(AK,null))return fuera();cbot()};
 /* Sin sesión, lo primero que se ve es la entrada, grande y al centro. */
 const SK='libreria-sin-cuenta';let hayCuenta=local,entrando=false;
 const puerta=()=>{const v=local&&hayCuenta&&!cu&&!localStorage.getItem(SK),copia=location.protocol=='file:';document.body.classList.toggle('puerta',v);$('gate').hidden=!v;if(!v)return;if(!$('gg').firstChild)$('gg').innerHTML=CAT;
@@ -171,7 +191,7 @@ const volver=()=>{const h=new URLSearchParams(location.hash.slice(1));if(!h.has(
 const entrar=lote=>M.irAGoogle(x=>localStorage.setItem(VK,JSON.stringify({...x,lote,hash:location.hash,t:Date.now()})));
 const terminar=async()=>{if(!vuelta)return;if(vuelta.ficha)return M.terminarEntrada(vuelta.ficha,vuelta.nonce).catch(e=>{vuelta.lote=false;toast(EA[e.code]||'No se pudo entrar. Inténtalo de nuevo.')});if(vuelta.error!='access_denied')toast('No se pudo entrar. Inténtalo de nuevo.')};
 addEventListener('pageshow',e=>{if(e.persisted&&rd(VK,null)){localStorage.removeItem(VK);location.reload()}});
-const cuenta=async()=>{const m0=await import('./config.js?v='+VE),c=m0.default;claveLibros=m0.claveLibros||'';revisar();if(!c){hayCuenta=false;return puerta()}const m=await import('./cuenta.js?v='+VE);M=m;m.iniciar(c,usuario);cbot();revisar();await terminar();entrando=false;puerta()};
+const cuenta=async()=>{const rl=reloj(),m0=await import('./config.js?v='+VE),c=m0.default;claveLibros=m0.claveLibros||'';revisar();if(!c){hayCuenta=false;return puerta()}const m=await import('./cuenta.js?v='+VE);M=m;await rl;m.iniciar(c,usuario);cbot();revisar();await terminar();entrando=false;puerta()};
 const EA={'auth/network-request-failed':'No hay conexión con Google. Revisa tu internet e inténtalo de nuevo.','auth/operation-not-allowed':'Falta activar el acceso con Google en Firebase.'};
 const GS=[[/romance|romantic|love stor|novela rom[aá]ntica|new adult/i,'Romance'],[/fantas/i,'Fantasía'],[/science fiction|ciencia[- ]ficci/i,'Ciencia ficción'],[/thriller|suspense/i,'Thriller'],[/myster|detective|crime|polic/i,'Misterio'],[/horror|terror/i,'Terror'],[/historical fiction|novela hist/i,'Histórica'],[/poetry|poes/i,'Poesía'],[/comic|manga|graphic novel/i,'Cómic y manga'],[/short stories|cuentos/i,'Cuento'],[/self-help|autoayuda|personal growth/i,'Autoayuda'],[/business|econom|negocio/i,'Negocios'],[/biograph|memoir/i,'Biografía'],[/young adult|juvenil/i,'Juvenil'],[/juvenile|children|infantil/i,'Infantil'],[/essay|ensayo/i,'Ensayo'],[/fiction|novel/i,'Novela'],[/history|historia/i,'Historia']];
 /* Gana el género que más temas mencionan; los generales (novela, juvenil) solo cuentan si no hay otro. */
@@ -270,7 +290,7 @@ const took=b=>day(b.inicio)&&day(b.fin)&&b.fin>=b.inicio?Math.round((Date.parse(
 /* Todo libro que entra de un archivo, un enlace o la nube pasa por aquí: campos conocidos, con su tipo y su largo. */
 const TX={titulo:300,autor:200,genero:60,saga:120,numero:10,publicado:10,editorial:120,isbn:17,resumen:5000,resena:20000,cita:2000,momento:5000},SI=['favorito','comprado','elegida','dibujada','ejemplo'];
 const txt=(v,n)=>(typeof v=='string'?v:typeof v=='number'&&Number.isFinite(v)?String(v):'').slice(0,n),dia=v=>day(txt(v,10))?v:'';
-const lnotas=l=>(Array.isArray(l)?l:[]).slice(0,2000).map(n=>n&&typeof n=='object'&&{tipo:n.tipo=='cita'?'cita':'nota',texto:txt(n.texto,5000),pag:txt(n.pag,12),fecha:dia(n.fecha)}).filter(n=>n&&n.texto.trim());
+const lnotas=l=>(Array.isArray(l)?l:[]).slice(0,2000).map(n=>n&&typeof n=='object'&&{tipo:n.tipo=='cita'?'cita':'nota',texto:txt(n.texto,5000),pag:txt(n.pag,12),fecha:dia(n.fecha),...(n.v?{v:txt(n.v,12)}:{})}).filter(n=>n&&n.texto.trim());
 const valida=b=>{if(!b||typeof b!='object')return;const r={};for(const k in TX){const v=txt(b[k],TX[k]);if(v.trim())r[k]=v}if(!r.titulo)return;
 for(const k of['paginas','horas','precio','avance'])if(N(b[k]))r[k]=Math.min(1e9,N(b[k]));for(const k of['nota','picante'])if(N(b[k]))r[k]=Math.min(5,Math.round(N(b[k])));for(const k of['inicio','fin','salida'])if(dia(b[k]))r[k]=b[k];for(const k of SI)if(b[k]===true)r[k]=true;
 if(Number.isInteger(b.color)&&PAL[b.color])r.color=b.color;if(N(b.creado)&&N(b.creado)<1e14)r.creado=N(b.creado);if(PR.includes(b.prioridad))r.prioridad=b.prioridad;if(/^https:\/\//.test(txt(b.enlace,1000)))r.enlace=txt(b.enlace,1000);if(typeof b.caratula=='string'&&b.caratula.length<600&&(/^[\w-]+$/.test(b.caratula)||csrc(b.caratula)))r.caratula=b.caratula;
@@ -425,7 +445,7 @@ if(!b.titulo){$('be').textContent='Escribe el título del libro.';return $('b-ti
 if(b.inicio&&b.fin&&b.inicio>b.fin&&['Leído','Abandonado'].includes(b.estado))return $('be').textContent='La fecha de fin es anterior a la de inicio.';
 if(b.estado=='Deseo'&&b.enlace&&!/^https:\/\//.test(b.enlace))return $('be').textContent='El enlace debe empezar por https://';
 for(const k of['paginas','horas','precio','avance'])b[k]=N(b[k]);if(!b.id){b.id=nid();b.creado=Date.now()}for(const k in b)if(b[k]===undefined)delete b[k];
-$('sv').disabled=true;try{const nuevo=!books.some(x=>x.id==b.id);await save(b);if(nuevo)ponB('l:',null);olvida();$('dlg').close();toast('Libro guardado');if(nuevo)aprende(b)}catch(x){$('sv').disabled=false;$('be').textContent=why(x)}});
+$('sv').disabled=true;try{const nuevo=!books.some(x=>x.id==b.id);if(nuevo||!local)await save(b);else{const u={};for(const k of new Set([...Object.keys(base),...Object.keys(b)]))if(k!='id'&&!['sin','ingles'].includes(k)&&S(b[k])!=S(base[k])&&(b[k]||base[k]))u[k]=b[k];await seq(b.id,()=>db.doc('books/'+b.id).update(u))}if(nuevo)ponB('l:',null);olvida();$('dlg').close();toast('Libro guardado');if(nuevo)aprende(b)}catch(x){$('sv').disabled=false;$('be').textContent=why(x)}});
 
 /* Esc y el gesto de volver preguntan antes de cerrar. Si el navegador cierra de todos modos, queda el borrador. */
 $('dlg').addEventListener('cancel',e=>{if(toco){e.preventDefault();cierra()}});$('dlg').addEventListener('keydown',e=>{if(e.key=='Escape'&&!e.isComposing&&toco){e.preventDefault();cierra()}});
@@ -437,7 +457,7 @@ const view=(id,dr)=>{const b=books.find(x=>x.id==id);if(!b)return;vid=id;$('vf')
 <h3 style="margin-top:26px">Notas y citas</h3><ul id="vn"></ul><div class="f"><label class="w6">Nueva nota<textarea id="ntx" rows="3" maxlength="5000" placeholder="Una idea, una pregunta o una frase del libro">${E(dr||bor('n:'+id)||'')}</textarea></label><label>Tipo<select id="nty">${opts([['nota','Nota'],['cita','Cita']],'nota')}</select></label><label>Página<input id="npg" inputmode="numeric" maxlength="12"></label><div style="align-self:end" class="full"><button class="b q" id="nsv">Guardar nota</button></div></div><p class="err" id="ne" role="alert"></p>
 <div class="foot"><span class="sp"></span><button type="button" class="b q" id="vc">Cerrar</button><button type="button" class="b" id="ve">Editar libro</button></div>`;vnl();if(!$('vdlg').open)$('vdlg').showModal();$('vdlg').scrollTop=0};
 const setN=(l,t,u)=>{const id=vid;return seq(id,()=>db.doc('books/'+id).update({notas:l})).then(()=>toast(t,u))};
-$('vf').addEventListener('submit',async e=>{e.preventDefault();const x=$('ntx').value.trim(),b=books.find(x=>x.id==vid);if(!x||!b)return $('ne').textContent='Escribe algo antes de guardar.';$('nsv').disabled=true;$('ne').textContent='';try{await setN([...notes(b),{tipo:$('nty').value,texto:x,pag:$('npg').value.trim(),fecha:today()}],'Nota guardada');$('ntx').value=$('npg').value='';ponB('n:'+vid,null)}catch(z){$('ne').textContent=why(z)}$('nsv').disabled=false});
+$('vf').addEventListener('submit',async e=>{e.preventDefault();const x=$('ntx').value.trim(),b=books.find(x=>x.id==vid);if(!x||!b)return $('ne').textContent='Escribe algo antes de guardar.';$('nsv').disabled=true;$('ne').textContent='';try{await setN([...notes(b),{tipo:$('nty').value,texto:x,pag:$('npg').value.trim(),fecha:today(),v:Date.now().toString(36)}],'Nota guardada');$('ntx').value=$('npg').value='';ponB('n:'+vid,null)}catch(z){$('ne').textContent=why(z)}$('nsv').disabled=false});
 $('vf').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const b=books.find(x=>x.id==vid);if(t.id=='vc')$('vdlg').close();else if(t.id=='ve'&&b){$('vdlg').close();open(b)}else if(t.dataset.dn&&b){const l=notes(b),id=vid;setN(l.filter((_,i)=>i!=t.dataset.dn),'Nota borrada',()=>patch(id,{notas:l})).catch(z=>$('ne').textContent=why(z))}});
 $('vf').addEventListener('input',e=>{if(e.target.id=='ntx')ponB('n:'+vid,e.target.value.trim()&&e.target.value)});
 $('vdlg').addEventListener('close',()=>{vid=null;if($('ntx')?.value.trim()&&!$('dlg').open)toast('Tu nota quedó como borrador. Aparece al abrir otra vez el libro.')});
