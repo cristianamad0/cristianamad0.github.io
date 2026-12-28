@@ -56,8 +56,16 @@ const deRed = async (e, clave) => {
   if (!guardada) return red.catch(() => Response.error());
   return Promise.race([red.catch(() => guardada), new Promise(z => setTimeout(z, 5000, guardada))]);
 };
-const guardada = async (cache, e) =>
-  (await (await caches.open(cache)).match(cache === CACHE ? new URL(e.request.url).pathname : e.request.url)) || fetch(e.request);
+// Lo que casi no cambia sale de lo guardado. Las letras se vuelven a guardar si se borraron: otra página del mismo sitio puede limpiar lo guardado.
+const guardada = async (cache, e) => {
+  const c = await caches.open(cache),
+    clave = cache === CACHE ? new URL(e.request.url).pathname : e.request.url,
+    hay = await c.match(clave);
+  if (hay) return hay;
+  const r = await fetch(e.request);
+  if (cache === CACHE && r.ok) await c.put(clave, r.clone()).catch(() => {});
+  return r;
+};
 
 // La página manda la lista completa de carátulas: se piden las que faltan, de a cuatro, y se sueltan las que ya no están.
 const caratulas = async lista => {
