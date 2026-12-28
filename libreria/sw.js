@@ -7,7 +7,7 @@ self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  const cuenta = url.origin === location.origin && /\/(cuenta|config)\.js$/.test(url.pathname);
+  const cuenta = url.origin === location.origin && /\/(cuenta\.js|config\.js|catalogo\.json)$/.test(url.pathname);
   if (e.request.mode !== 'navigate' && !cuenta) return;
   const clave = cuenta ? url.pathname : './';
   // Se pregunta siempre si hay una versión nueva, para no mostrar una página vieja.
