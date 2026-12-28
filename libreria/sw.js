@@ -10,8 +10,8 @@ self.addEventListener('fetch', e => {
   const cuenta = url.origin === location.origin && /\/(cuenta|config)\.js$/.test(url.pathname);
   if (e.request.mode !== 'navigate' && !cuenta) return;
   const clave = cuenta ? url.pathname : './';
-  // Los dos archivos se piden siempre al día, para que no se mezclen con una página más nueva.
-  e.respondWith(fetch(e.request, cuenta ? { cache: 'no-cache' } : {})
+  // Se pregunta siempre si hay una versión nueva, para no mostrar una página vieja.
+  e.respondWith(fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' })
     .then(r => {
       if (r.ok) { const copia = r.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(clave, copia))); }
       return r;
