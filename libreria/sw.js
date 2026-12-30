@@ -44,17 +44,38 @@ self.addEventListener('activate', e => {
   e.waitUntil(guardar(DESPUES).catch(() => {}));
 });
 
-// Se pregunta siempre si hay una versión nueva. Si la red no responde en 5 segundos, se abre la guardada.
+const pide = async (e, clave) => {
+  const r = await fetch(new URL(e.request.url).href, { cache: 'no-cache', credentials: 'same-origin' });
+  if (r.ok) await (await caches.open(CACHE)).put(clave, r.clone()).catch(() => {});
+  return r;
+};
+// La página abre enseguida con lo guardado, sin esperar a la red. Ella misma pregunta después si hay una versión nueva (alDia).
+const deUna = async e => (await (await caches.open(CACHE)).match('./')) || pide(e, './').catch(() => Response.error());
+// Se pregunta a la red. Si no responde en 5 segundos, sale lo guardado.
 const deRed = async (e, clave) => {
-  const c = await caches.open(CACHE);
-  const red = fetch(new URL(e.request.url).href, { cache: 'no-cache', credentials: 'same-origin' }).then(async r => {
-    if (r.ok) await c.put(clave, r.clone()).catch(() => {});
-    return r;
-  });
+  const guardada = await (await caches.open(CACHE)).match(clave),
+    red = pide(e, clave);
   e.waitUntil(red.catch(() => {}));
-  const guardada = await c.match(clave);
   if (!guardada) return red.catch(() => Response.error());
   return Promise.race([red.catch(() => guardada), new Promise(z => setTimeout(z, 5000, guardada))]);
+};
+// Los archivos que se piden con su versión (?v=) no cambian: si ya están, salen de una. Al llegar otra versión se suelta la de antes.
+const deVersion = async (e, url) => {
+  const c = await caches.open(CACHE),
+    clave = url.pathname + url.search,
+    hay = await c.match(clave);
+  if (hay) return hay;
+  try {
+    const r = await pide(e, clave);
+    if (r.ok)
+      for (const k of await c.keys()) {
+        const u = new URL(k.url);
+        if (u.pathname === url.pathname && u.search !== url.search) await c.delete(k);
+      }
+    return r;
+  } catch {
+    return (await c.match(clave, { ignoreSearch: true })) || Response.error();
+  }
 };
 // Lo que casi no cambia sale de lo guardado. Las letras, las flores, los objetos y las fotos se vuelven a guardar si se borraron: otra página del mismo sitio puede limpiar lo guardado.
 const guardada = async (cache, e) => {
@@ -109,6 +130,9 @@ self.addEventListener('fetch', e => {
     return e.respondWith(guardada(CARATULAS, e));
   if (url.origin !== location.origin) return;
   if (/\/(letras|flores|fotos|objetos)\//.test(url.pathname)) return e.respondWith(guardada(CACHE, e));
-  if (PROPIOS.has(url.pathname)) return e.respondWith(deRed(e, url.pathname));
-  if (e.request.mode === 'navigate') e.respondWith(deRed(e, './'));
+  if (e.request.mode === 'navigate') return e.respondWith(deUna(e));
+  // La pregunta por una versión nueva: va a la red y lo que llega queda guardado para abrir la próxima vez.
+  if (url.origin + url.pathname === self.registration.scope) return e.respondWith(pide(e, './').catch(() => Response.error()));
+  if (!PROPIOS.has(url.pathname)) return;
+  e.respondWith(url.search.startsWith('?v=') ? deVersion(e, url) : deRed(e, url.pathname));
 });
