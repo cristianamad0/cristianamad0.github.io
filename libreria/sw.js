@@ -56,7 +56,7 @@ const deRed = async (e, clave) => {
   if (!guardada) return red.catch(() => Response.error());
   return Promise.race([red.catch(() => guardada), new Promise(z => setTimeout(z, 5000, guardada))]);
 };
-// Lo que casi no cambia sale de lo guardado. Las letras se vuelven a guardar si se borraron: otra página del mismo sitio puede limpiar lo guardado.
+// Lo que casi no cambia sale de lo guardado. Las letras, las flores, los objetos y las fotos se vuelven a guardar si se borraron: otra página del mismo sitio puede limpiar lo guardado.
 const guardada = async (cache, e) => {
   const c = await caches.open(cache),
     clave = cache === CACHE ? new URL(e.request.url).pathname : e.request.url,
@@ -99,7 +99,7 @@ self.addEventListener('fetch', e => {
   if (/^(books\.google\.com|covers\.openlibrary\.org)$/.test(url.hostname) && e.request.mode === 'no-cors')
     return e.respondWith(guardada(CARATULAS, e));
   if (url.origin !== location.origin) return;
-  if (url.pathname.includes('/letras/')) return e.respondWith(guardada(CACHE, e));
+  if (/\/(letras|flores|fotos|objetos)\//.test(url.pathname)) return e.respondWith(guardada(CACHE, e));
   if (PROPIOS.has(url.pathname)) return e.respondWith(deRed(e, url.pathname));
   if (e.request.mode === 'navigate') e.respondWith(deRed(e, './'));
 });
