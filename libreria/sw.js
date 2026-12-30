@@ -63,7 +63,16 @@ const guardada = async (cache, e) => {
     hay = await c.match(clave);
   if (hay) return hay;
   const r = await fetch(e.request);
-  if (cache === CACHE && r.ok) await c.put(clave, r.clone()).catch(() => {});
+  if (cache === CACHE && r.ok) {
+    await c.put(clave, r.clone()).catch(() => {});
+    // Al llegar imágenes nuevas se sueltan las de antes.
+    const arte = clave.match(/.*\/arte-\w+\//)?.[0];
+    if (arte)
+      for (const k of await c.keys()) {
+        const { pathname: p } = new URL(k.url);
+        if (/\/(flores|fotos|objetos)\//.test(p) && !p.startsWith(arte)) await c.delete(k);
+      }
+  }
   return r;
 };
 
